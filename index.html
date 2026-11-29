@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- LearnWow member pass (do not remove): gets the member pass from nusparklearnwow.com and shows the Join screen when a visitor runs out of tries -->
+<script>
+(function () {
+  if (window.__lwgate) return; window.__lwgate = 1;
+  var JOIN = "https://nusparklearnwow.com/join/", LOGIN = "https://nusparklearnwow.com/membership-login/";
+  var LW = { pass: null, vid: "" };
+  try { LW.vid = localStorage.getItem("lw_vid") || ""; if (!LW.vid) { LW.vid = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); localStorage.setItem("lw_vid", LW.vid); } }
+  catch (e) { LW.vid = "s" + Math.random().toString(36).slice(2, 12); }
+  var okHost = /(^|\.)(nusparklearnwow|nusparkpublishing|nusparkmarketing)\.com$/;
+  var ready = new Promise(function (done) {
+    if (window.parent === window) return done();
+    var fin = false, end = function () { if (!fin) { fin = true; done(); } };
+    window.addEventListener("message", function (e) {
+      var d = e.data; if (!d || d.type !== "lw-pass") return;
+      try { if (!okHost.test(new URL(e.origin).hostname)) return; } catch (x) { return; }
+      LW.pass = d.pass || null;
+      if (d.vid && /^[a-z0-9]{6,40}$/i.test(d.vid)) LW.vid = "w" + d.vid;
+      end();
+    });
+    try { window.parent.postMessage({ type: "lw-pass-request" }, "*"); } catch (x) {}
+    setTimeout(end, 1500);
+  });
+
+  var lastAct = 0;
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { window.addEventListener(ev, function (e) { if (e.isTrusted) lastAct = Date.now(); }, true); });
+
+  var shown = false;
+  function show(j) {
+    if (shown) return; shown = true;
+    var reason = j && j.lwgate;
+    var title = reason === "budget" ? "You've reached this month's limit" : reason === "preview" ? "This is a members feature" : "You've used your tries";
+    var text = reason === "budget"
+      ? "Your membership has hit its monthly usage limit. It resets at the start of next month. Questions? Contact us at nusparklearnwow.com/support."
+      : "Join LearnWow to unlock all 30+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
+    var box = document.createElement("div");
+    box.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:rgba(10,25,60,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif");
+    var btn = "display:inline-block;margin:6px;padding:14px 28px;border-radius:40px;font-weight:800;font-size:17px;text-decoration:none;";
+    box.innerHTML =
+      '<div style="background:#123166;color:#fff;max-width:440px;width:100%;border-radius:22px;padding:30px 26px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)">' +
+      '<div style="font-size:40px;line-height:1;color:#F2B33D">&#10022;</div>' +
+      '<div style="font-size:24px;font-weight:800;margin:10px 0 8px">' + title + '</div>' +
+      '<div style="font-size:16px;line-height:1.5;opacity:.92;margin-bottom:18px">' + text + '</div>' +
+      (reason === "budget" ? "" : '<a target="_top" href="' + JOIN + '" style="' + btn + 'background:#F2B33D;color:#123166">Join Now</a>') +
+      '<a target="_top" href="' + LOGIN + '" style="' + btn + 'background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)">Member Log In</a>' +
+      '<div><button type="button" style="margin-top:10px;background:none;border:0;color:#cfd8ef;font-size:14px;cursor:pointer;text-decoration:underline">Keep looking around</button></div>' +
+      "</div>";
+    box.querySelector("button").onclick = function () { box.remove(); shown = false; };
+    (document.body || document.documentElement).appendChild(box);
+  }
+
+  // Tries left: a small note for visitors ("3 of 8 tries left"), plus a friendly heads-up on the last one.
+  var nudged = false;
+  function tries(left, total) {
+    if (!(left >= 0)) return;
+    var el = document.getElementById("lwTries");
+    if (!el) {
+      el = document.createElement("div"); el.id = "lwTries";
+      el.setAttribute("style", "position:fixed;left:12px;bottom:12px;z-index:2147483646;background:#123166;color:#fff;border:2px solid #F2B33D;border-radius:999px;padding:7px 12px 7px 14px;font:600 13px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);display:flex;gap:8px;align-items:center");
+      (document.body || document.documentElement).appendChild(el);
+    }
+    el.innerHTML = '<span>&#10022; ' + left + (total ? ' of ' + total : '') + ' tr' + (left === 1 ? 'y' : 'ies') + ' left</span><a target="_top" href="' + JOIN + '" style="color:#F2B33D;font-weight:800;text-decoration:none">Join</a><button type="button" aria-label="Hide" style="background:none;border:0;color:#cfd8ef;font-size:15px;cursor:pointer;padding:0 0 0 2px">&times;</button>';
+    el.querySelector("button").onclick = function () { el.remove(); };
+    if (left === 1 && !nudged) {
+      nudged = true;
+      var n = document.createElement("div");
+      n.setAttribute("style", "position:fixed;left:12px;bottom:58px;z-index:2147483646;max-width:300px;background:#fff;color:#123166;border-radius:14px;padding:12px 14px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.3);border-top:4px solid #F2B33D");
+      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 30+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
+      n.querySelector("button").onclick = function () { n.remove(); };
+      (document.body || document.documentElement).appendChild(n);
+      setTimeout(function () { if (n.parentNode) n.remove(); }, 15000);
+    }
+  }
+
+  var of = window.fetch && window.fetch.bind(window);
+  if (!of) return;
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || String(input || "");
+    var u; try { u = new URL(url, location.href); } catch (e) { return of(input, init); }
+    if (u.origin !== location.origin || u.pathname.indexOf("/api/") !== 0) return of(input, init);
+    var act = Date.now() - lastAct < 30000;
+    return ready.then(function () {
+      var o = {}; if (init) for (var k in init) o[k] = init[k];
+      var hd = new Headers(o.headers || (typeof input !== "string" && input && input.headers) || undefined);
+      if (LW.pass) hd.set("x-lw-pass", LW.pass);
+      hd.set("x-lw-vid", LW.vid);
+      if (act) hd.set("x-lw-act", "1");
+      o.headers = hd;
+      return of(input, o);
+    }).then(function (r) {
+      if (r.status === 402) r.clone().json().then(function (j) { if (j && j.lwgate) show(j); }).catch(function () {});
+      try { var tl = r.headers.get("x-lw-left"); if (tl !== null && r.status !== 402) tries(parseInt(tl, 10), parseInt(r.headers.get("x-lw-total") || "0", 10)); } catch (e) {}
+      return r;
+    });
+  };
+})();
+</script>
+<meta charset="UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Up to Down to Way Down | Learn...Wow! | NuSparkLearnWow</title>
+<meta name="description" content="Ride from deep space down through the sky, then plunge through the land to Earth's core or through the sea to the Mariana Trench, and back up. Wow...Who Knew?">
+<meta property="og:title" content="Up to Down to Way Down | Wow...Who Knew?">
+<meta property="og:description" content="From deep space to the center of the Earth or the bottom of the ocean, and back. From NuSparkLearnWow.com.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito:wght@400;600;700;800;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#081428;--navy2:#0e2148;--ink:#e8f0ff;--dim:#9fb3d6;--gold:#F2B33D;--cyan:#4cc9f0;--card:#10264f;--line:#24447a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--navy);color:var(--ink);font-family:Nunito,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px 40px}
+/* banner (the usual) */
+.banner{display:flex;gap:6px;overflow:hidden;height:150px;background:#050d1c}
+.banner figure{margin:0;flex:1 1 0;min-width:100px;position:relative;overflow:hidden;background:linear-gradient(135deg,#0d2b4a,#1b1240)}
+.banner img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s}
+.banner img.on{opacity:1}
+.banner figcaption{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+@media(max-width:700px){.banner{height:100px}.banner figure{min-width:0}.banner figure:nth-child(n+5){display:none}.banner figcaption{font-size:10.5px;padding:3px 5px}}
+/* header */
+.hero{text-align:center;padding:22px 6px 6px}
+.pill{display:inline-block;background:var(--gold);color:#123166;font-weight:900;font-size:12px;letter-spacing:.08em;padding:5px 12px;border-radius:999px}
+h1{font-family:Oswald,Nunito,sans-serif;font-size:clamp(30px,6vw,48px);margin:10px 0 4px;letter-spacing:.01em}
+h1 .a{color:var(--cyan)} h1 .b{color:var(--gold)}
+.tag{color:var(--dim);font-size:17px;max-width:640px;margin:0 auto}
+/* picker */
+.pick{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}
+.q{font-weight:900;font-size:15px;margin:14px 0 8px;color:var(--gold);letter-spacing:.03em;text-transform:uppercase}
+.q:first-child{margin-top:0}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opt{background:#0b1c3d;border:2px solid var(--line);color:var(--ink);border-radius:14px;padding:12px 10px;text-align:left;font-size:15px;font-weight:800;line-height:1.25}
+.opt small{display:block;font-weight:600;color:var(--dim);font-size:12.5px;margin-top:3px}
+.opt.on{border-color:var(--gold);background:#1a2f5c;box-shadow:0 0 0 2px rgba(242,179,61,.25)}
+.opt .em{font-size:24px;display:block;margin-bottom:4px}
+.go{display:block;width:100%;margin-top:18px;background:var(--gold);color:#123166;border:0;border-radius:999px;padding:16px;font-size:19px;font-weight:900}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--dim);margin-top:12px}
+@media(max-width:560px){.opts.three{grid-template-columns:1fr 1fr 1fr}.opt{font-size:13.5px;padding:10px 8px}}
+/* controls (the usual) */
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:14px 0 8px;position:sticky;top:0;z-index:5;background:var(--navy);padding:8px 0}
+.ctrl button{background:#132a55;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 12px;font-weight:800;font-size:13.5px}
+.ctrl button.on{background:var(--gold);color:#123166;border-color:var(--gold)}
+/* trip layout */
+.trip{display:grid;grid-template-columns:120px 1fr;gap:16px}
+@media(max-width:700px){.trip{grid-template-columns:1fr}.gauge{display:none}}
+.gauge{position:sticky;top:64px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 8px}
+.gauge .ttl{font-size:11px;font-weight:900;color:var(--gold);text-align:center;letter-spacing:.06em;text-transform:uppercase}
+.gauge ol{list-style:none;margin:8px 0 0;padding:0;position:relative}
+.gauge li{font-size:11.5px;font-weight:700;color:var(--dim);padding:5px 4px 5px 18px;position:relative;border-radius:8px;cursor:pointer;line-height:1.15}
+.gauge li::before{content:"";position:absolute;left:5px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--line)}
+.gauge li.done::before{background:var(--cyan)}
+.gauge li.now{background:#1a2f5c;color:#fff}.gauge li.now::before{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.mbar{display:none;gap:4px;margin:6px 0 10px}
+@media(max-width:700px){.mbar{display:flex}}
+.mbar i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.mbar i.done{background:var(--cyan)}.mbar i.now{background:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.stophead{padding:14px 16px 6px}
+.stepno{font-size:12px;font-weight:900;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+.stophead h2{font-family:Oswald,Nunito,sans-serif;font-size:clamp(24px,4.5vw,34px);margin:4px 0}
+.meter{display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:#081a38;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:4px}
+.meter b{font-family:"Roboto Mono",monospace;font-size:22px;color:var(--cyan)}
+.meter span{color:var(--dim);font-size:13.5px;font-weight:700}
+.photo{position:relative;background:#050d1c;aspect-ratio:16/8;margin-top:10px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:80px}
+.credit{font-size:11.5px;color:var(--dim);padding:4px 16px 0}
+.credit a{color:var(--dim)}
+.body{padding:12px 16px 16px;font-size:17px;line-height:1.6}
+.body p{margin:0 0 12px}
+.box{background:#0b1c3d;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.box h3{margin:0 0 8px;font-size:14px;color:var(--gold);letter-spacing:.05em;text-transform:uppercase}
+.terms dt{font-weight:900;color:#fff}.terms dd{margin:0 0 8px;color:var(--dim);font-size:15.5px}
+.diagram svg{width:100%;height:auto;display:block;border-radius:12px}
+.diagram .ex{font-size:15px;color:var(--dim);margin-top:8px}
+.wow{border-color:var(--gold);background:linear-gradient(135deg,#2a2210,#10264f)}
+.wow p{margin:0;font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tools button{flex:1 1 150px;background:#1a2f5c;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px;font-weight:800;font-size:14.5px}
+.extra{white-space:pre-wrap}
+.askbox label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+.askbox .ex{font-size:12.5px;color:var(--dim);margin:6px 0 0}
+.askbox textarea{width:100%;min-height:70px;border-radius:12px;border:1px solid var(--line);background:#081a38;color:var(--ink);padding:10px;font:inherit;font-size:16px}
+.askbox .send{margin-top:8px;background:var(--gold);color:#123166;border:0;border-radius:999px;padding:10px 18px;font-weight:900}
+.chat .m{margin:8px 0;padding:10px 12px;border-radius:12px;white-space:pre-wrap;font-size:15.5px}
+.chat .u{background:#1a2f5c}.chat .a{background:#0b1c3d;border:1px solid var(--line)}
+.nav{display:flex;gap:10px;margin-top:14px}
+.nav button{flex:1;border:0;border-radius:999px;padding:14px;font-weight:900;font-size:16px}
+.nav .prev{background:#132a55;color:var(--ink);border:1px solid var(--line)}
+.nav .next{background:var(--gold);color:#123166}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--dim);border-top-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.report h2{font-family:Oswald,Nunito,sans-serif}
+.report li{margin:0 0 10px;line-height:1.5}
+.report .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.report .btns button{background:#1a2f5c;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:11px 16px;font-weight:800}
+.report .btns button.main{background:var(--gold);color:#123166;border-color:var(--gold)}
+.voicebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--dim);margin:4px 16px 0}
+.voicebar button{background:#0b1c3d;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:5px 10px;font-weight:800;font-size:12.5px}
+.voicebar button.on{border-color:var(--gold);color:var(--gold)}
+footer{text-align:center;color:var(--dim);font-size:13px;margin-top:26px}
+footer b{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#123166;font-weight:900;padding:10px 18px;border-radius:999px;z-index:50}
+@media print{.banner,.ctrl,.tools,.nav,.gauge,.voicebar,.askbox,.report .btns,footer{display:none!important}body{background:#fff;color:#000}.card,.box{background:#fff;border-color:#ccc;color:#000}}
+/* v2: the window */
+body{transition:background 1.2s ease}
+.winwrap{margin:12px 16px 0}
+.win{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;border:10px solid #3a4a63;box-shadow:inset 0 0 40px rgba(0,0,0,.7),0 8px 24px rgba(0,0,0,.4)}
+.win::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 35%);z-index:4}
+.win-ship{border-radius:46px;border-color:#5b6b85;outline:3px solid #9fb0c8;outline-offset:-14px}
+.win-plane{border-radius:120px/90px;border-color:#d8dde5;border-width:14px}
+.win-rover{border-radius:18px 18px 6px 6px;border-color:#5a4a2a;border-top-width:18px}
+.win-drill{border-radius:50%/40%;border-color:#6d5b44;border-width:16px;outline:4px dashed #b08a4a;outline-offset:-22px}
+.win-sub{border-radius:50%;aspect-ratio:16/10;border-color:#b98a3a;border-width:16px;outline:5px dotted #e2b968;outline-offset:-20px}
+.zoomer{position:absolute;inset:0;transition:transform 1.2s ease;transform-origin:55% 45%}
+.zoomer canvas{width:100%;height:100%;display:block}
+.finds{position:absolute;inset:0}
+.find{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35);border-radius:50%;width:58px;height:58px;font-size:32px;line-height:1;display:flex;align-items:center;justify-content:center;animation:bob 6s ease-in-out infinite;backdrop-filter:blur(1px);z-index:3}
+.find:hover{border-color:var(--gold);background:rgba(242,179,61,.18)}
+.find.got{border-color:var(--cyan);opacity:.75}
+.find.got::after{content:"✓";position:absolute;right:-4px;top:-6px;background:var(--cyan);color:#062033;font-size:12px;font-weight:900;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center}
+.find.pulse{animation:bob 6s ease-in-out infinite,pulse 1.1s ease-in-out infinite;border-color:var(--gold)}
+@keyframes bob{0%,100%{margin-top:0;margin-left:0}25%{margin-top:-8px;margin-left:6px}50%{margin-top:4px;margin-left:10px}75%{margin-top:8px;margin-left:-4px}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(242,179,61,.7)}50%{box-shadow:0 0 0 14px rgba(242,179,61,0)}}
+body.nomotion .find{animation:none}
+.wlabel{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;z-index:5;white-space:nowrap}
+.wcount{position:absolute;right:12%;bottom:8%;background:rgba(0,0,0,.6);color:var(--gold);font-weight:900;font-size:13px;padding:4px 10px;border-radius:999px;z-index:5}
+.win-sub .wcount,.win-drill .wcount{right:50%;transform:translateX(50%);bottom:6%}
+.zcap{position:absolute;left:50%;top:34px;transform:translateX(-50%);background:rgba(8,20,40,.85);color:#fff;font-size:13px;font-weight:700;padding:5px 12px;border-radius:10px;z-index:5;max-width:80%;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+.zcap.on{opacity:1}
+.bubble{position:absolute;left:10%;right:10%;bottom:20%;background:#fff;color:#123166;font-weight:800;font-size:14px;padding:9px 12px;border-radius:14px;z-index:6;opacity:0;transform:translateY(8px);transition:all .4s;pointer-events:none;text-align:center}
+.bubble.on{opacity:1;transform:none}
+.fcard{position:absolute;left:8%;right:8%;bottom:8%;max-height:70%;overflow:auto;background:rgba(10,24,52,.95);border:2px solid var(--gold);border-radius:16px;padding:12px;display:none;gap:10px;z-index:7;text-align:left}
+.fcard.on{display:flex}
+.fcard .fe{font-size:40px;line-height:1}
+.fcard b{color:var(--gold);font-size:16px}.fcard p{margin:4px 0 8px;font-size:15px;line-height:1.45}
+.fcard .fb{display:flex;gap:6px}.fcard .fb button{background:#1a2f5c;border:1px solid var(--line);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px}
+.win-sub .fcard{left:14%;right:14%;bottom:12%}
+.wwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:800;padding:20px;background:rgba(0,0,0,.35);z-index:5}
+.wtools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.wtools button{background:#132a55;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 4px;font-weight:800;font-size:13px}
+@media(max-width:620px){.wtools{grid-template-columns:repeat(2,1fr)}.wtools button:last-child{grid-column:span 2}.find{width:46px;height:46px;font-size:26px}.fcard p{font-size:13.5px}.fcard .fe{font-size:30px}.win{border-width:7px}.win-sub,.win-drill{border-width:10px}}
+.topic{background:#0b1c3d;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+.topic label{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
+.topic .row{flex-wrap:nowrap}
+.topic input{flex:1;min-width:0;border-radius:10px;border:1px solid var(--line);background:#081a38;color:var(--ink);padding:10px;font:inherit;font-size:16px}
+.topic .send{background:var(--gold);color:#123166;border:0;border-radius:999px;padding:10px 14px;font-weight:900;white-space:nowrap}
+.topic .ex{font-size:12.5px;color:var(--dim);margin:6px 0 0}
+.lead{font-size:17px}
+.photobox .photo{margin:0;border-radius:10px}.photobox .credit{padding:4px 0 0}
+.invite{margin:10px 16px 0;background:linear-gradient(135deg,#3a1a5c,#123166);border:2px solid var(--gold);border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:800}
+.invite span{flex:1 1 220px}
+.invite button{border:1px solid var(--line);background:#132a55;color:#fff;border-radius:999px;padding:8px 14px;font-weight:800}
+.invite button.main{background:var(--gold);color:#123166;border-color:var(--gold)}
+/* Take Five coaster */
+.coaster{position:fixed;inset:0;z-index:100;background:#000}
+.coaster canvas{position:absolute;inset:0;width:100%;height:100%}
+.chud{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-weight:800;padding:8px 16px;border-radius:999px;font-size:15px}
+.chud b{color:var(--gold);font-family:"Roboto Mono",monospace;font-size:20px}
+.csay{position:absolute;left:12px;right:12px;top:62px;margin:auto;max-width:560px;background:rgba(255,255,255,.92);color:#123166;font-weight:800;padding:10px 14px;border-radius:14px;text-align:center;font-size:15px}
+.cbtns{position:absolute;left:0;right:0;bottom:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cbtns button{border:0;border-radius:999px;padding:12px 18px;font-weight:900;font-size:15px;background:#132a55;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.cbtns .cexit{background:#c62828}.cbtns .main{background:var(--gold);color:#123166}
+@media(max-width:620px){.win,.win-sub{aspect-ratio:4/3}.fcard{max-height:84%;bottom:5%;left:5%;right:5%}.win-sub .fcard{left:9%;right:9%}.winwrap{margin:10px 10px 0}}
+.ctrl{background:transparent;backdrop-filter:blur(6px)}
+</style>
+</head>
+<body>
+<div class="banner" id="banner" aria-hidden="true"></div>
+<div class="wrap" id="app"></div>
+<script>
+// ---------- THE STOPS ----------
+// Each stop: id, name, emoji, meter (big number), sub (what the number means), photo search words,
+// adult and kid text, two Key Terms per level, a "Wow...Who Knew?" fact, and the diagram's explanation.
+const TOP = [
+{ id:"space", name:"Deep Space: The Milky Way", emoji:"🌌", meter:"26,000 light-years", sub:"from Earth to the center of our galaxy",
+  img:"Milky Way galaxy night sky NASA",
+  adult:"We start the trip as far out as we can see our home. The Milky Way is a spiral galaxy about 100,000 light-years across, holding somewhere between 100 and 400 billion stars. A light-year is the distance light travels in one year, about 5.9 trillion miles (9.5 trillion km). Our Sun sits in a quiet side arm, about 26,000 light-years from the center, where a supermassive black hole called Sagittarius A-star weighs about 4 million times as much as the Sun. The whole galaxy spins, and our solar system takes about 230 million years to make one lap.",
+  kid:"We start way out in space, looking at our home galaxy, the Milky Way. It's a giant spinning pinwheel made of hundreds of billions of stars. Our Sun is just one of them, out on a side arm. Light is the fastest thing there is, and it still takes 100,000 years to cross the galaxy!",
+  terms:{adult:[["Light-year","The distance light travels in one year: about 5.9 trillion miles (9.5 trillion km). It measures distance, not time."],["Galaxy","A huge family of stars, gas and dust held together by gravity. The Milky Way is one of billions."]],
+         kid:[["Light-year","How far light zooms in one whole year. That's a LOT of miles!"],["Galaxy","A giant group of stars that travel through space together."]]},
+  wow:"On a clear, dark night you can see the Andromeda Galaxy with your bare eyes. The light you see left it about 2.5 million years ago.",
+  diag:"Our galaxy seen from above. The yellow dot marks our Sun, out on a side arm about 26,000 light-years from the bright center. The bar shows the galaxy's full width, about 100,000 light-years." },
+
+{ id:"solar", name:"The Solar System", emoji:"☀️", meter:"93 million miles", sub:"(150 million km) from Earth to the Sun",
+  img:"solar system planets NASA illustration",
+  adult:"Now we zoom in to our neighborhood. The Sun holds about 99.8% of all the mass in the solar system, and eight planets orbit it. Mercury, Venus, Earth and Mars are small and rocky; Jupiter, Saturn, Uranus and Neptune are giants made mostly of gas and ice. Earth sits about 93 million miles (150 million km) from the Sun, a distance scientists call one astronomical unit. Sunlight takes about 8 minutes and 20 seconds to reach us. Neptune is about 30 times farther out, so the sunlight hitting it left the Sun about 4 hours earlier.",
+  kid:"Now we're in our own neighborhood, the solar system. Eight planets circle the Sun. The Sun is so big that about 1.3 million Earths could fit inside it. Sunlight takes about 8 minutes to reach us, so when you see the Sun, you're seeing what it looked like 8 minutes ago!",
+  terms:{adult:[["Astronomical unit (AU)","The average distance from Earth to the Sun, about 93 million miles (150 million km). Handy for measuring the solar system."],["Orbit","The curved path one object takes around another, held by gravity."]],
+         kid:[["Orbit","The path a planet takes as it circles around the Sun."],["Gas giant","A huge planet made mostly of gas, like Jupiter. You couldn't stand on it!"]]},
+  wow:"Venus spins so slowly that one day there (243 Earth days) is longer than its whole year (225 Earth days).",
+  diag:"The Sun and the eight planets in order, with each planet's distance from the Sun in astronomical units (AU). Earth is 1 AU. The spacing is squeezed so all eight fit; the real gaps get huge past Mars." },
+
+{ id:"moon", name:"The Moon", emoji:"🌕", meter:"238,900 miles", sub:"(384,400 km) average distance from Earth",
+  img:"full moon surface NASA photo",
+  adult:"Next stop, our Moon, about 238,900 miles (384,400 km) away on average. Light makes that trip in about 1.3 seconds; the Apollo astronauts took about three days. The Moon is about a quarter as wide as Earth, and it always shows us the same face, because it spins exactly once for each trip it makes around us. Its gravity pulls on our oceans, raising a bulge of water on the side facing it and another on the far side. As Earth turns through those bulges, most coastlines get two high tides a day. Twelve astronauts walked on its surface between 1969 and 1972.",
+  kid:"Here's the Moon! It's so far away that about 30 Earths could line up in the gap between us. The Moon always shows us the same side. Its gravity tugs on the oceans and makes the tides go in and out at the beach. Twelve astronauts have walked on it!",
+  terms:{adult:[["Tides","The daily rise and fall of sea level, caused mostly by the Moon's gravity (the Sun helps a little)."],["Tidally locked","When a moon spins once for every orbit, so the same side always faces its planet."]],
+         kid:[["Tides","When the ocean slowly comes up the beach and then goes back out, twice a day."],["Moon phases","How much of the sunny side of the Moon we can see, from new moon to full moon."]]},
+  wow:"The Moon is slowly drifting away from Earth, about 1.5 inches (3.8 cm) a year. Scientists measure it by bouncing lasers off mirrors the Apollo astronauts left behind.",
+  diag:"The Moon's gravity pulls Earth's oceans into two bulges, one facing the Moon and one on the far side. Earth spins through both, which is why most beaches get two high tides a day. The strip below shows the Moon's phases over about 29.5 days." },
+
+{ id:"iss", name:"Satellites and the Space Station", emoji:"🛰️", meter:"250 miles", sub:"(400 km) up: the International Space Station",
+  img:"International Space Station orbit Earth NASA",
+  adult:"We drop down to low Earth orbit. The International Space Station circles about 250 miles (400 km) up at roughly 17,500 mph (28,000 km/h), fast enough to lap the planet about every 90 minutes, so the crew sees about 16 sunrises a day. It isn't floating beyond gravity; it's falling around Earth so fast that it keeps missing the ground. Much higher, GPS satellites orbit about 12,550 miles (20,200 km) up, and many weather and TV satellites sit about 22,236 miles (35,786 km) up, where one orbit takes as long as one Earth spin, so they seem to hover over one spot.",
+  kid:"Now we're zooming past the International Space Station, a giant science lab where astronauts live. It flies so fast it goes around the whole Earth in about an hour and a half. That means the astronauts see about 16 sunrises every day! It's not floating. It's falling around the Earth and always missing.",
+  terms:{adult:[["Low Earth orbit","Orbits up to about 1,200 miles (2,000 km) high. The space station and most satellites live here."],["Geostationary orbit","An orbit 22,236 miles (35,786 km) up where a satellite keeps pace with Earth's spin and seems to stay put."]],
+         kid:[["Satellite","Anything that circles a planet. The Moon is a natural one; GPS satellites are human-made."],["Space station","A home and science lab in orbit where astronauts live for months."]]},
+  wow:"The space station is about as long as a football field, and you can often see it from your backyard without a telescope. It looks like a bright, steady star moving fast across the sky.",
+  diag:"Three orbit heights around Earth: the space station in low orbit (250 miles), GPS satellites in the middle (12,550 miles), and weather and TV satellites in geostationary orbit (22,236 miles). The rings are squeezed to fit." },
+
+{ id:"edge", name:"The Edge of Space", emoji:"🌠", meter:"62 miles", sub:"(100 km) up: the Kármán line",
+  img:"aurora borealis from space NASA",
+  adult:"About 62 miles (100 km) up, we cross the Kármán line, the edge of space as most of the world defines it. The air here is incredibly thin. This is the thermosphere, where auroras glow: charged particles from the Sun get steered by Earth's magnetic field toward the poles and slam into oxygen and nitrogen, making them shine green, red and purple, mostly 60 to 190 miles (100 to 300 km) up. Just below, most meteors burn up about 45 to 75 miles (75 to 120 km) high. NASA estimates that dozens of tons of space dust and rock fall into our atmosphere every day.",
+  kid:"Whoosh, we just crossed the edge of space, about 62 miles up! Up here, the Northern Lights dance in green and purple. They happen when tiny bits blasting from the Sun crash into our air near the North and South Poles. Shooting stars burn up here too. Most are space dust no bigger than a grain of sand.",
+  terms:{adult:[["Kármán line","The edge of space as most of the world defines it, about 62 miles (100 km) up. The US military and NASA often use 50 miles."],["Aurora","Glowing light near the poles made when particles from the Sun hit gases high in the atmosphere."]],
+         kid:[["Aurora","The Northern and Southern Lights: glowing curtains of color in the sky near the poles."],["Meteor","A shooting star: a bit of space rock or dust burning up as it hits our air."]]},
+  wow:"Green auroras come from oxygen. The rarer deep red glow also comes from oxygen, but much higher up, above about 150 miles (240 km).",
+  diag:"The layers of the atmosphere from the ground up: the troposphere (weather), the stratosphere (the ozone layer), the mesosphere (where meteors burn up), and the thermosphere (auroras and the space station). The dashed line is the Kármán line at 62 miles. Layer heights vary, so they're shown as typical values." },
+
+{ id:"weather", name:"Clouds and Weather", emoji:"⛈️", meter:"7 miles", sub:"(11 km) up: where jets fly and weather lives",
+  img:"thunderstorm cumulonimbus cloud from above",
+  adult:"Now we're in the troposphere, the bottom layer of the atmosphere, where almost all weather happens. It holds about three-quarters of the atmosphere's air and nearly all of its water vapor. Passenger jets cruise around 35,000 feet (about 7 miles, or 11 km), near the top, where fast rivers of wind called jet streams can blow over 200 mph. The Sun drives everything: it warms the ground, warm moist air rises and cools, and its water vapor condenses into cloud droplets. A thunderstorm cloud can tower 40,000 to 60,000 feet tall. Even a small, fluffy cumulus cloud holds water weighing about 1.1 million pounds.",
+  kid:"We've reached the weather layer, where airplanes fly about 7 miles up. All clouds, rain, snow and thunderstorms happen down here. A single puffy cloud holds water that weighs about as much as 100 elephants. It floats because the water is split into trillions of teeny droplets.",
+  terms:{adult:[["Troposphere","The lowest layer of the atmosphere, about 5 to 10 miles (8 to 15 km) thick, where weather happens."],["Condensation","When water vapor cools and turns into liquid droplets. That's how clouds form."]],
+         kid:[["Water vapor","Water as an invisible gas floating in the air."],["Evaporation","When the Sun warms water and it rises into the air as vapor."]]},
+  wow:"A single bolt of lightning can heat the air around it to about 50,000°F (27,800°C), roughly five times hotter than the surface of the Sun.",
+  diag:"The water cycle. The Sun warms the ocean and water evaporates, rising as vapor. High up it cools and condenses into clouds, falls as rain or snow, and flows back to the sea through rivers and the ground." }
+];
+
+const LAND = [
+{ id:"mountain", name:"Mountains: Top of Everest", emoji:"🏔️", meter:"29,032 feet", sub:"(8,849 m) up: the summit of Mount Everest",
+  img:"Mount Everest summit Himalayas aerial",
+  adult:"We touch down on the roof of the world. Mount Everest's summit stands 29,032 feet (8,849 m) above sea level, where each breath holds only about a third of the oxygen you'd get at sea level. The Himalayas exist because the Indian tectonic plate has been ramming into Asia for about 50 million years, crumpling and stacking rock upward. They're still rising, a few millimeters a year. And near Everest's top you'll find limestone packed with fossils of sea creatures: rock that formed on an ancient seafloor.",
+  kid:"Touchdown on the top of Mount Everest, the highest mountain on Earth! It's about 5½ miles high, as tall as about 20 Empire State Buildings stacked up. These mountains formed when two giant pieces of Earth's crust crashed together and pushed the rock up. And at the very top, there are fossils of sea creatures!",
+  terms:{adult:[["Tectonic plate","One of the giant, slowly moving slabs that make up Earth's outer shell."],["Fold mountains","Mountains made when plates collide and crumple rock upward, like a rug pushed against a wall."]],
+         kid:[["Tectonic plate","A giant puzzle piece of Earth's outside shell. The pieces move very slowly."],["Summit","The very top of a mountain."]]},
+  wow:"Measured from base to peak, Mauna Kea in Hawaii is taller than Everest, about 33,500 feet (10,200 m), but most of it is underwater.",
+  diag:"Two plates colliding. The Indian Plate pushes north into the Eurasian Plate, and the crust crumples and stacks upward into the Himalayas. The arrows show the plates still pushing together today." },
+
+{ id:"volcano", name:"Volcanoes", emoji:"🌋", meter:"Sea level", sub:"the surface, with magma a few miles below",
+  img:"erupting volcano lava USGS",
+  adult:"Back down at ground level, Earth shows us its heat. About 1,350 volcanoes on land are considered potentially active, and many more hide underwater. Beneath a volcano, melted rock called magma collects in a chamber, often 1 to 6 miles (2 to 10 km) down. Magma is lighter than the solid rock around it, so it rises, and gas dissolved in it, like the fizz in soda, builds pressure. When it reaches the surface it's called lava, glowing at about 1,300 to 2,200°F (700 to 1,200°C). Most volcanoes sit along the edges of tectonic plates.",
+  kid:"Now we're at a volcano! Deep underneath, melted rock called magma collects in a giant underground pocket. It's full of gas, like a shaken soda bottle. When the pressure gets too big, it bursts out the top as lava, about four times hotter than a kitchen oven turned all the way up!",
+  terms:{adult:[["Magma vs. lava","Melted rock is called magma while it's underground and lava once it reaches the surface."],["Ring of Fire","The chain of volcanoes and earthquake zones around the edges of the Pacific Ocean."]],
+         kid:[["Magma","Melted rock that's still underground."],["Lava","Melted rock after it comes out of a volcano."]]},
+  wow:"About three out of four of Earth's active and dormant volcanoes line the Ring of Fire around the Pacific Ocean.",
+  diag:"A volcano cut in half. Magma collects in a chamber deep underground, rises through a pipe called the conduit, and erupts from the vent as lava and ash. Layers of old lava and ash build the cone over time." },
+
+{ id:"cave", name:"Caves", emoji:"🦇", meter:"1.4 miles down", sub:"(2.2 km): the deepest known cave",
+  img:"limestone cave stalactites stalagmites",
+  adult:"Now we head underground. Most big caves are carved by rainwater: it picks up carbon dioxide from the air and soil, becoming a weak acid, about like soda water, that slowly dissolves limestone along cracks. Over hundreds of thousands of years, the cracks widen into tunnels and rooms. Dripping water leaves behind tiny bits of mineral, building stalactites that hang down and stalagmites that grow up, often only an inch or so per century. The deepest known cave, Veryovkina in the Caucasus Mountains, drops about 1.4 miles (2.2 km). The longest, Mammoth Cave in Kentucky, has over 420 miles (680 km) of mapped passages.",
+  kid:"Let's go caving! Rainwater is a tiny bit sour, like a very weak soda, and over thousands and thousands of years it melts tunnels into rock called limestone. Drips of water leave behind minerals that slowly build icicle shapes: stalactites hang from the ceiling, and stalagmites grow up from the floor. Memory trick: stalactites hold on tight to the ceiling!",
+  terms:{adult:[["Limestone","A rock made mostly of calcium carbonate, often from ancient shells. Slightly acidic water slowly dissolves it."],["Stalactite and stalagmite","Mineral formations left by dripping water: stalactites hang down, stalagmites rise up. When they meet, they form a column."]],
+         kid:[["Stalactite","A rock icicle hanging from a cave ceiling."],["Stalagmite","A rock spike growing up from a cave floor."]]},
+  wow:"Son Doong cave in Vietnam has a main passage so big that a 40-story skyscraper could fit inside, and it has its own jungle and even clouds.",
+  diag:"How a limestone cave forms. Rain soaks through the soil, picks up carbon dioxide and becomes slightly acidic, then dissolves the limestone along cracks. Drips build stalactites and stalagmites, and an underground stream keeps carving." },
+
+{ id:"crust", name:"The Crust", emoji:"⛏️", meter:"7.6 miles down", sub:"(12.3 km): the deepest hole ever drilled",
+  img:"Grand Canyon rock layers strata",
+  adult:"We're drilling into the crust, Earth's thin rocky skin. Under the continents it's about 20 to 30 miles (30 to 50 km) thick; under the oceans, only about 3 to 6 miles (5 to 10 km). Compared to the whole planet, that's thinner than the skin on an apple. The deepest hole people have ever drilled, the Kola Superdeep Borehole in Russia, reached about 7.6 miles (12.3 km) after roughly 20 years of work, and that was only about a third of the way through the crust there. At the bottom the rock was about 356°F (180°C), much hotter than expected, and drilling had to stop.",
+  kid:"We're drilling down into the crust, the thin rocky outside layer of the Earth. If Earth were an apple, the crust would be thinner than its skin! The deepest hole people ever drilled goes down about 7½ miles, and it didn't even make it halfway through the crust. Down there, the rock was hot enough to bake cookies.",
+  terms:{adult:[["Crust","Earth's outermost rocky layer: thick under continents, thin under oceans."],["Moho","The boundary between the crust and the mantle, named after the scientist Andrija Mohorovičić, who found it from earthquake waves."]],
+         kid:[["Crust","The thin, rocky outside layer of Earth that we live on."],["Rock layers","Rock stacked like pancakes. Usually the deeper the layer, the older it is."]]},
+  wow:"Rock layers read like a history book: in most places, the deeper the layer, the older it is. The Grand Canyon's walls show nearly 2 billion years of Earth's story.",
+  diag:"Continental crust is thick and ocean crust is thin, and both sit on the mantle. The red line is the Kola Superdeep Borehole, 7.6 miles deep, which reached only about a third of the way to the mantle there." },
+
+{ id:"mantle", name:"The Mantle", emoji:"🔥", meter:"1,800 miles down", sub:"(2,900 km): the bottom of the mantle",
+  img:"Earth interior layers cutaway illustration",
+  adult:"Below the crust lies the mantle, about 1,800 miles (2,900 km) thick and making up about 84% of Earth's volume. It's almost entirely solid rock, but it's so hot, from about 1,800°F (1,000°C) near the top to over 6,700°F (3,700°C) near the bottom, that over millions of years it creeps and flows like extremely thick putty. Heat rising from below makes slow, churning loops called convection currents, and these help drag the tectonic plates above, moving continents 1 to 2 inches (2 to 5 cm) a year, about as fast as your fingernails grow. No one has ever seen the mantle directly; scientists map it by timing earthquake waves as they pass through.",
+  kid:"Now we're in the mantle, the thickest layer of Earth. It's made of rock so hot that it moves, very, very slowly, like super-thick gooey putty. Hot rock rises, cooler rock sinks, and that slow swirl pushes the continents around about as fast as your fingernails grow. Nobody has ever been here. Scientists study it by listening to earthquakes!",
+  terms:{adult:[["Convection current","A slow loop where hot material rises, cools, sinks and is heated again, like soup simmering in a pot."],["Seismic waves","Vibrations from earthquakes. Their speed and path reveal what's deep inside Earth."]],
+         kid:[["Mantle","The thick, hot, slowly moving rock layer under the crust."],["Convection","Hot stuff rises and cool stuff sinks, going round and round."]]},
+  wow:"Many diamonds form about 100 miles (160 km) down in the mantle and ride up to the surface in rare, fast volcanic eruptions.",
+  diag:"A slice of Earth showing the mantle. Hot rock rises from near the core, cools under the crust and sinks again in giant slow loops called convection currents. Those loops help push the tectonic plates on top." },
+
+{ id:"core", name:"The Core: Center of the Earth", emoji:"🧲", meter:"3,959 miles down", sub:"(6,371 km): the center of the Earth",
+  img:"Earth core layers diagram illustration",
+  adult:"Journey's end on land: the center of the Earth, about 3,959 miles (6,371 km) down. The outer core, about 1,400 miles (2,260 km) thick, is liquid iron and nickel. As it swirls, it works like a giant electric generator, creating Earth's magnetic field, which shields us from much of the Sun's harmful radiation and makes compass needles point north. The inner core, a ball about 1,520 miles (2,440 km) across, is solid even though it's around 9,400°F (5,200°C), about as hot as the surface of the Sun. Pressure over 3 million times the air pressure at sea level squeezes it solid.",
+  kid:"We made it to the very center of the Earth, almost 4,000 miles down! The outer core is a swirling ocean of melted metal, and that swirling turns Earth into a giant magnet. That's why a compass points north. The inner core is a ball of metal about as hot as the surface of the Sun, but it stays solid because it's squeezed so hard.",
+  terms:{adult:[["Outer core","A layer of liquid iron and nickel whose motion generates Earth's magnetic field."],["Magnetic field","An invisible shield around Earth that deflects much of the Sun's charged particles and guides compasses."]],
+         kid:[["Core","The metal center of the Earth: melted on the outside, solid in the middle."],["Magnet","Something that pulls on iron. Earth is a giant one!"]]},
+  wow:"No drill or person will ever reach the core. Everything we know about it comes from earthquake waves: one type can't travel through liquid, and the 'shadow' it leaves told scientists the outer core is molten.",
+  diag:"Earth's layers from the surface to the center, with their depths: the crust, the mantle down to 1,800 miles, the liquid outer core down to 3,200 miles, and the solid inner core at the center, 3,959 miles down." }
+];
+
+const SEA = [
+{ id:"sunlit", name:"The Sunlit Zone", emoji:"🐢", meter:"656 feet down", sub:"(200 m): the bottom of the sunlit zone",
+  img:"coral reef sea turtle underwater NOAA",
+  adult:"Splashdown. The top 656 feet (200 m) of the ocean is the sunlit zone, and although it's a thin slice of the sea, it's home to most of the ocean life we know. Here sunlight powers phytoplankton, tiny drifting plants and plant-like microbes that make roughly half of the oxygen on Earth. Coral reefs, sea turtles, dolphins and most of the fish people eat live here. Water soaks up red light first, within the top few dozen feet, so everything looks bluer the deeper you go. By 656 feet, there's too little light left for plants to grow.",
+  kid:"Splash! We're in the sunlit zone, the bright top layer of the ocean. Most sea animals you know live here: dolphins, sea turtles, sharks and colorful coral reefs. Tiny floating plants called phytoplankton make about half of the oxygen we breathe. So thank the ocean for every other breath you take!",
+  terms:{adult:[["Phytoplankton","Microscopic drifting plants and plant-like microbes that make food from sunlight and release oxygen."],["Photosynthesis","How plants and phytoplankton use sunlight, water and carbon dioxide to make food and oxygen."]],
+         kid:[["Phytoplankton","Teeny-tiny ocean plants, too small to see, that make oxygen."],["Coral reef","An underwater city built by tiny animals called corals, home to lots of fish."]]},
+  wow:"The blue whale, which feeds in the sunlit zone, is the largest animal known to have ever lived, up to about 100 feet (30 m) long. Its heart is about the size of a golf cart.",
+  diag:"How sunlight fades with depth. Red light is soaked up first, then orange, yellow and green, so only blue light reaches the deeper water. By 656 feet (200 m), there isn't enough light left for plants to grow." },
+
+{ id:"twilight", name:"The Twilight Zone", emoji:"🦑", meter:"3,280 feet down", sub:"(1,000 m): the bottom of the twilight zone",
+  img:"bioluminescent deep sea creature NOAA",
+  adult:"From 656 to 3,280 feet (200 to 1,000 m) lies the twilight zone, a dim blue world where only a trace of sunlight reaches. Many animals here make their own light, called bioluminescence. In the open ocean, about three out of four animals can do it, to find food, attract mates or confuse predators. Every night, trillions of fish, shrimp and jellies swim up toward the surface to feed in the dark, then sink back down at dawn. It's the largest animal migration on Earth, and it happens every single day. Scientists think this zone may hold more fish by weight than the rest of the ocean combined.",
+  kid:"It's getting dark! This is the twilight zone. Lots of animals down here glow in the dark, like underwater fireflies. They use their lights to find food, find friends and scare off enemies. Every night, zillions of little fish and shrimp swim up to the surface to eat, then swim back down in the morning: the biggest commute on Earth!",
+  terms:{adult:[["Bioluminescence","Light made by a living thing through a chemical reaction in its body."],["Vertical migration","The daily trip many sea animals make: up to the surface at night to feed, back down by day to hide."]],
+         kid:[["Bioluminescence","When an animal makes its own light, like a firefly."],["Migration","A trip animals take again and again, like birds flying south."]]},
+  wow:"The lanternfish, one of the most common fish on the planet, is dotted with tiny light organs, and there may be trillions of them in the twilight zone.",
+  diag:"The daily migration. By day, animals hide in the dark twilight zone. At night, they swim up toward the surface to feed, then sink back down before sunrise, a round trip of up to thousands of feet." },
+
+{ id:"midnight", name:"The Midnight Zone", emoji:"🎣", meter:"6,560 feet down", sub:"(2,000 m): deep in the midnight zone",
+  img:"anglerfish deep sea",
+  adult:"Below 3,280 feet (1,000 m) begins the midnight zone, which stretches down to about 13,100 feet (4,000 m). No sunlight reaches it at all. The water is near freezing, about 39°F (4°C), and the pressure climbs by about 14.7 pounds per square inch for every 33 feet (10 m) you go down. At 6,560 feet (2,000 m), that's about 200 times the pressure at the surface. Anglerfish dangle glowing lures to attract prey, and sperm whales dive here, holding their breath for over an hour, to hunt squid, including the giant squid, which can grow about as long as a school bus.",
+  kid:"Welcome to the midnight zone, where it's pitch black all the time. The water is ice-cold and pushes on you super hard, like having a car resting on your thumbnail. The anglerfish lives here, with a glowing fishing rod on its head that lures snacks right up to its mouth.",
+  terms:{adult:[["Water pressure","The weight of all the water above you. It goes up by about one atmosphere (14.7 psi) every 33 feet (10 m)."],["Atmosphere (unit)","The air pressure we feel at sea level, about 14.7 pounds per square inch."]],
+         kid:[["Pressure","How hard something pushes. Deep water pushes really, really hard."],["Lure","A glowing bait the anglerfish uses to trick other fish into coming close."]]},
+  wow:"Sperm whales can dive more than a mile deep and hold their breath for over an hour, hunting in total darkness by using clicking sounds to find their prey.",
+  diag:"Pressure grows with depth. Every 33 feet (10 m) of water adds about one more atmosphere of pressure. The bars compare the surface, the midnight zone and the bottom of the Mariana Trench, where it passes 1,000 atmospheres." },
+
+{ id:"vents", name:"Hydrothermal Vents", emoji:"♨️", meter:"8,200 feet down", sub:"(about 2,500 m): a typical vent field",
+  img:"hydrothermal vent black smoker tube worms",
+  adult:"Along the volcanic mountain ranges that run across the seafloor, we find hydrothermal vents, discovered in 1977 by the submersible Alvin near the Galápagos Islands. Seawater seeps into cracks, gets heated by magma below, picks up dissolved minerals and blasts back out at up to about 750°F (400°C). It doesn't boil because the pressure is so high. When that hot, mineral-rich water hits the near-freezing sea, minerals settle out and build chimneys, some as tall as a 15-story building. Here life runs without sunlight: bacteria turn chemicals like hydrogen sulfide into food, a process called chemosynthesis, feeding giant tube worms up to about 6 feet (2 m) long.",
+  kid:"Surprise: hot springs on the bottom of the ocean! Water seeps into cracks in the seafloor, gets heated by melted rock and shoots back out, hotter than any oven at home. Minerals in the water build tall rocky chimneys. There's no sunlight down here, so tiny germs turn chemicals into food, and giant tube worms taller than a grown-up live on them.",
+  terms:{adult:[["Hydrothermal vent","An opening in the seafloor where water heated by magma gushes out, rich in dissolved minerals."],["Chemosynthesis","Making food from chemical energy instead of sunlight, done by certain bacteria at the vents."]],
+         kid:[["Hot spring","A spot where heated water comes up from underground."],["Bacteria","Living things so tiny you need a microscope to see them."]]},
+  wow:"Some scientists think life on Earth may have started at deep-sea vents like these, because they offer energy, useful chemicals and shelter from the harsh early surface.",
+  diag:"How a vent works. Cold seawater seeps down through cracks, gets heated by magma, picks up minerals and shoots back up. The minerals build a chimney and a black smoky plume, and bacteria at the vent feed tube worms and other animals." },
+
+{ id:"abyss", name:"The Abyss", emoji:"🪸", meter:"16,400 feet down", sub:"(5,000 m): the abyssal plain",
+  img:"deep sea floor sea cucumber NOAA",
+  adult:"From about 13,100 to 19,700 feet (4,000 to 6,000 m) lies the abyss. Its vast, flat abyssal plains are among the largest habitats on Earth, covering roughly half of the planet's surface. The water hovers just above freezing, about 35 to 37°F (2 to 3°C). Food arrives as marine snow, a slow, steady drift of bits of dead plants, animals and waste from far above that can take weeks to sink this far. Sea cucumbers, brittle stars and glass sponges graze the soft mud. We have better maps of the surface of Mars than of most of this seafloor.",
+  kid:"We're on the abyssal plain, a giant flat, muddy floor way down deep. It's like a huge underwater desert that covers about half of the whole Earth! Food falls from above like snow: tiny bits called marine snow. Strange creatures like sea cucumbers and glass sponges live here.",
+  terms:{adult:[["Abyssal plain","The flat, muddy deep-sea floor, mostly 13,000 to 20,000 feet (4,000 to 6,000 m) down."],["Marine snow","A constant drift of tiny bits of dead plants, animals and waste sinking from the waters above."]],
+         kid:[["Abyss","A super deep place. In the ocean, it's the deep, flat seafloor."],["Marine snow","Little bits of food that drift down from above like snowflakes."]]},
+  wow:"When a whale dies and sinks to the deep seafloor, its body can feed a whole community of deep-sea creatures for decades. Scientists call it a whale fall.",
+  diag:"The shape of the ocean floor. From the shallow continental shelf, the floor drops down the slope to the wide, flat abyssal plain. A volcanic mid-ocean ridge rises in the middle, and a deep trench plunges at the edge." },
+
+{ id:"trench", name:"The Mariana Trench", emoji:"🔦", meter:"6.8 miles down", sub:"(about 10,935 m): the Challenger Deep",
+  img:"deep sea submersible Mariana Trench",
+  adult:"Way down at the bottom: the Challenger Deep in the Mariana Trench, about 35,900 feet (roughly 10,935 m) down, the deepest known point in any ocean. If you dropped Mount Everest in here, its peak would still sit more than a mile underwater. The trench forms where the Pacific Plate dives beneath the Mariana Plate. The pressure is more than 1,000 times what we feel at the surface, about 8 tons pressing on every square inch. Only a few dozen people have ever been here, starting with Jacques Piccard and Don Walsh in the bathyscaphe Trieste in 1960. Yet life thrives: tiny shrimp-like amphipods scavenge the bottom.",
+  kid:"We made it to the deepest spot in the whole ocean, almost 7 miles down! If you put Mount Everest down here, its top would still be more than a mile underwater. The water pushes so hard it's like having more than an elephant's weight on every square inch. Only a few dozen people have ever been here, but tiny shrimp-like critters live here just fine.",
+  terms:{adult:[["Ocean trench","A long, deep canyon in the seafloor where one tectonic plate slides beneath another."],["Subduction","When one plate dives under another and sinks into the mantle."]],
+         kid:[["Trench","A long, super deep crack in the ocean floor."],["Submersible","A small, super strong submarine built to dive really deep."]]},
+  wow:"The deepest fish ever filmed, a snailfish, was spotted about 27,350 feet (8,336 m) down in a trench near Japan. Below that depth, scientists think fish can't survive the pressure.",
+  diag:"Mount Everest dropped into the Challenger Deep. Even standing on the trench floor, Everest's peak would be more than a mile below the waves. Below, the Pacific Plate slides under the Mariana Plate, which is what made the trench." }
+];
+
+// Banner: 8 photos across the top (the usual)
+const BANNER = [
+  ["Milky Way galaxy night sky NASA","Deep Space"],["International Space Station orbit Earth NASA","Space Station"],
+  ["aurora borealis from space NASA","Auroras"],["thunderstorm cumulonimbus cloud from above","Weather"],
+  ["Mount Everest summit Himalayas aerial","Everest"],["erupting volcano lava USGS","Volcanoes"],
+  ["bioluminescent deep sea creature NOAA","The Deep"],["hydrothermal vent black smoker tube worms","Sea Vents"]
+];
+
+// ---------- DISCOVERIES: 8 per stop, shuffled into scenes of 4 ----------
+// [emoji, title, fact]. When a stop's pool runs out, Mr. Paul makes new ones live (Surprise Me).
+const FIND = {
+space: [
+ ["☄️","A comet","Comets are dusty snowballs of ice and rock. When one nears the Sun, its ice turns to gas and blows out a tail that can stretch millions of miles, always pointing away from the Sun."],
+ ["🕳️","The black hole","At the Milky Way's center sits Sagittarius A*, a black hole about 4 million times the Sun's mass. In 2022, astronomers released the first image of it, made by linking radio telescopes around the world."],
+ ["🔭","The James Webb telescope","The James Webb Space Telescope works about 1 million miles from Earth. Its gold-coated mirror is about 21 feet (6.5 m) across, and it can spot galaxies whose light left them more than 13 billion years ago."],
+ ["🌫️","A nebula","A nebula is a giant cloud of gas and dust where new stars are born. The Orion Nebula, about 1,300 light-years away, shows up as a fuzzy spot in Orion's sword, visible without a telescope."],
+ ["✨","The Seven Sisters","The Pleiades, or Seven Sisters, is a cluster of young, hot stars about 440 light-years away. Your eyes usually pick out six or seven, but it holds more than 1,000."],
+ ["🛰️","Voyager 1","Launched in 1977, NASA's Voyager 1 is the farthest human-made object, more than 15 billion miles away. It carries a golden record of Earth's sounds and music, in case anyone ever finds it."],
+ ["🌀","The Andromeda Galaxy","Andromeda is the nearest big galaxy to ours, about 2.5 million light-years away, and is home to roughly a trillion stars."],
+ ["💫","A pulsar","A pulsar is the spinning core of a dead star, about as heavy as the Sun but only about 12 miles across. Some spin hundreds of times a second, sweeping beams of radio waves like a lighthouse."]],
+solar: [
+ ["🪐","Saturn's rings","Saturn's main rings stretch about 175,000 miles across, yet they're often only about 30 feet (10 m) thick. They're made of countless chunks of ice and rock, from dust-size to house-size."],
+ ["🔴","Jupiter's Great Red Spot","The Great Red Spot is a storm wider than Earth that has raged for at least 150 years. It has been slowly shrinking."],
+ ["🔥","Venus","Venus is the hottest planet, not Mercury. Its thick carbon dioxide air traps heat, keeping the surface around 880°F (470°C), hot enough to melt lead."],
+ ["🌋","Olympus Mons","Mars has the tallest volcano in the solar system, Olympus Mons, about 14 miles (22 km) high, roughly two and a half times as tall as Everest."],
+ ["☀️","The Sun's core","The Sun's core reaches about 27 million°F (15 million°C). Every second, it turns about 4 million tons of matter into energy."],
+ ["🧊","Sideways Uranus","Uranus is tipped on its side and rolls around the Sun. Each pole gets about 42 years of sunlight followed by 42 years of darkness."],
+ ["💨","Neptune's winds","Neptune has the fastest winds measured in the solar system, over 1,200 mph (2,000 km/h)."],
+ ["🪨","The asteroid belt","The asteroid belt between Mars and Jupiter holds millions of rocks, but they're so spread out that spacecraft fly straight through without dodging."]],
+moon: [
+ ["👣","Footprints","Astronauts' footprints on the Moon could last millions of years, because there's no wind or rain to wipe them away."],
+ ["🚩","The flags","Six American flags were planted by Apollo crews. Photos show most still stand, but decades of harsh sunlight have likely bleached them white."],
+ ["🚙","The Moon buggies","Apollo 15, 16 and 17 brought electric Moon buggies, and all three are still parked up there. Their record speed was about 11 mph (18 km/h)."],
+ ["🕳️","Tycho crater","The Moon is covered in craters because it has almost no air to burn up incoming space rocks. Tycho crater, easy to see with binoculars, is about 53 miles (85 km) wide."],
+ ["🌍","Earthrise","From the Moon, Earth hangs almost still in the sky and goes through phases. Apollo 8's Earthrise photo in 1968 became one of the most famous pictures ever taken."],
+ ["🌡️","Hot and cold","The Moon's surface swings from about 250°F (120°C) in sunlight to about -208°F (-130°C) at night."],
+ ["🫧","Moon dust","Moon dust is sharp and clingy, like powdered glass. Apollo astronauts said it smelled like spent gunpowder once they brought it inside."],
+ ["🪞","Laser mirrors","Mirrors left by Apollo 11, 14 and 15 still bounce back laser beams fired from Earth, measuring the Moon's distance down to millimeters."]],
+iss: [
+ ["🧑‍🚀","An astronaut","Astronauts on the space station exercise about two hours a day to keep their bones and muscles strong in weightlessness."],
+ ["🔭","The Hubble telescope","The Hubble Space Telescope orbits about 320 miles (515 km) up and has been sending back pictures since 1990."],
+ ["📡","Satellite swarm","More than 10,000 active satellites now circle Earth, and the number is growing fast."],
+ ["🗑️","Space junk","Space agencies track tens of thousands of pieces of space junk. Even a fleck of paint moving at 17,500 mph once chipped a space station window."],
+ ["🚀","A rocket","Rockets reach orbit in under 10 minutes. To stay up, they have to go about 17,500 mph sideways, not just straight up."],
+ ["💧","Recycled water","The space station recycles about 98% of its water, including sweat and urine, back into clean drinking water."],
+ ["🌃","City lights","At night, astronauts can see city lights, lightning storms and auroras from the station's windows."],
+ ["🪟","The Cupola","The station's Cupola has seven windows, including the largest window ever flown in space, giving the crew a panoramic view of Earth."]],
+edge: [
+ ["🎈","A weather balloon","Weather balloons rise to about 20 miles (32 km) before they burst, sending back temperature, wind and humidity readings. Hundreds are launched around the world twice a day."],
+ ["🛡️","The ozone layer","The ozone layer, about 9 to 22 miles up, absorbs most of the Sun's harmful ultraviolet light. After a worldwide ban on certain chemicals, the ozone hole over Antarctica is slowly healing."],
+ ["🌠","A meteor shower","The Perseid meteor shower every August happens when Earth passes through dust left by Comet Swift-Tuttle. At its peak you can see up to about 60 meteors an hour."],
+ ["☁️","Night-shining clouds","The highest clouds on Earth, noctilucent clouds, glow electric blue about 50 miles (80 km) up. They're made of ice crystals on specks of meteor dust."],
+ ["🪂","A record skydive","In 2014, Alan Eustace jumped from about 25.7 miles (41.4 km) up, the highest skydive on record."],
+ ["⚡","A red sprite","Above big thunderstorms, rare red flashes called sprites can shoot up to about 55 miles (90 km) high, lasting only milliseconds."],
+ ["✈️","The X-15 rocket plane","The X-15 rocket plane flew higher than 50 miles in the 1960s, earning several of its pilots astronaut wings."],
+ ["🟢","Airglow","Even on moonless nights, the upper air faintly glows green, red and blue. It's called airglow, and astronauts photograph it as a thin halo around Earth."]],
+weather: [
+ ["🌪️","A tornado","The strongest tornadoes spin winds over 200 mph. The US gets more tornadoes than any other country, about 1,200 a year."],
+ ["🌀","A hurricane's eye","A hurricane's calm eye is often 20 to 40 miles wide, ringed by the eyewall, where the strongest winds blow."],
+ ["❄️","A snowflake","Most snowflakes have six sides because of how water molecules link up as they freeze. Each one takes its own path through the cloud, so no two are likely the same."],
+ ["✈️","A contrail","Those white lines behind jets are contrails: water vapor from the engines freezing into ice crystals in air that's around -40°F up there."],
+ ["⚡","Lightning","Lightning strikes Earth about 40 to 50 times every second, more than a billion flashes a year."],
+ ["🌈","A full-circle rainbow","Every rainbow is really a full circle. From the ground the horizon hides the bottom half, but from an airplane you can sometimes see the whole ring."],
+ ["🧊","Giant hail","The largest hailstone recorded in the US fell in Vivian, South Dakota, in 2010: 8 inches across and nearly 2 pounds."],
+ ["💨","The jet stream","Flights from the West Coast to the East Coast are often faster than the trip back, because the jet stream gives planes a tailwind heading east."]],
+mountain: [
+ ["🧗","A climber","Most Everest climbers breathe bottled oxygen above about 26,000 feet, where the air is so thin climbers call it the death zone."],
+ ["🪿","Bar-headed geese","Bar-headed geese migrate across the Himalayas, and have been tracked flying higher than 20,000 feet."],
+ ["🐆","A snow leopard","Snow leopards live high in the mountains of Central Asia. Their long, thick tails help them balance and wrap around them like a scarf."],
+ ["🧊","A glacier","Glaciers are rivers of ice that creep downhill, often just a few feet a day. They carved many famous valleys, including Yosemite."],
+ ["🏔️","Denali","Denali in Alaska is North America's tallest peak at 20,310 feet. Measured from its base, it rises higher than Everest does from its base."],
+ ["🐚","Sea fossils","Everest's top layers hold fossils of sea creatures, like trilobites and sea lilies, in limestone from an ancient seafloor."],
+ ["♨️","Low-boiling water","On Everest's summit, water boils at only about 160°F (71°C) instead of 212°F, because the air pressure is so low."],
+ ["🌬️","Summit winds","In winter, Everest's summit pokes into the jet stream, with winds that can top 100 mph. That's why most climbs happen in May."]],
+volcano: [
+ ["🦬","Yellowstone","Yellowstone sits on top of a giant volcanic system. Its heat powers more than 10,000 hot springs, geysers and steam vents."],
+ ["⛲","Old Faithful","Old Faithful erupts about every 60 to 110 minutes, shooting hot water up to about 180 feet into the air."],
+ ["🏝️","Hawaii","The Hawaiian Islands were built by volcanoes over a hot spot. Kīlauea is one of the most active volcanoes on Earth."],
+ ["🪨","Pumice","Pumice is volcanic rock so full of gas bubbles that it can float on water."],
+ ["⚡","Volcanic lightning","Ash particles rubbing together in an eruption cloud can build up static electricity and spark volcanic lightning."],
+ ["🖤","Obsidian","Obsidian is volcanic glass, made when lava cools too fast for crystals to grow. Its edges can be sharper than a steel scalpel."],
+ ["🏛️","Pompeii","In the year 79, Mount Vesuvius buried the Roman town of Pompeii in ash, preserving streets, homes and even loaves of bread."],
+ ["🌋","Mount St. Helens","When Mount St. Helens erupted in 1980, it lost about 1,300 feet of its height in a sideways blast and landslide."]],
+cave: [
+ ["🦇","A bat colony","Bracken Cave in Texas is summer home to about 15 million Mexican free-tailed bats, the largest bat colony in the world."],
+ ["🐟","A blind cave fish","Some cave fish have lived in darkness so long they've lost their eyes, finding food by touch and vibration instead."],
+ ["💡","Glowworms","In New Zealand's Waitomo Caves, glowworms light the ceiling like stars, dangling sticky silk threads to catch insects drawn to the glow."],
+ ["💎","Giant crystals","Mexico's Cave of the Crystals holds gypsum crystals up to about 36 feet (11 m) long, among the largest natural crystals known."],
+ ["🎨","Cave paintings","Lascaux Cave in France has paintings of horses, deer and bulls made about 17,000 years ago."],
+ ["🕳️","A sinkhole","When a cave roof near the surface collapses, it can form a sinkhole. Florida sits on limestone, so sinkholes are common there."],
+ ["🤿","A cave diver","Cave divers explore flooded passages, unrolling a guideline as they swim so they can always find the way back out."],
+ ["🌡️","Steady temperature","Deep inside, caves stay close to the same temperature all year, roughly the average yearly temperature of the land above."]],
+crust: [
+ ["🪙","Gold","All the gold ever mined would fit in a cube about 72 feet (22 m) on each side."],
+ ["🦴","A fossil","Fossils form when a plant or animal is buried in sediment and minerals slowly replace it, turning it to stone."],
+ ["⛏️","The deepest mine","The deepest mines, gold mines in South Africa, reach about 2.5 miles (4 km) down, where the rock is about 140°F (60°C)."],
+ ["🗺️","Pangaea","Around 300 million years ago, the continents were joined into one supercontinent called Pangaea."],
+ ["🧱","Granite and basalt","Continental crust is mostly granite-like rock, while ocean crust is mostly basalt, a darker, heavier rock."],
+ ["📈","An earthquake","Most earthquakes start in the crust, within about 40 miles of the surface, when rocks suddenly slip along a fault."],
+ ["💧","Groundwater","Groundwater hidden in the crust makes up about 30% of all the world's fresh water."],
+ ["🔬","The oldest bits of Earth","The oldest known bits of Earth are tiny zircon crystals from Australia, about 4.4 billion years old."]],
+mantle: [
+ ["💎","Diamonds","Most diamonds formed 90 to 120 miles deep in the mantle, and many are 1 to 3 billion years old."],
+ ["🟢","Olivine","Much of the upper mantle is a rock rich in a green mineral called olivine. Hawaii's rare green-sand beach gets its color from olivine."],
+ ["🫗","Hidden water","Mantle minerals may hold as much water locked in their crystals as all the oceans, or more. A diamond found in 2014 carried a speck of water-rich mineral from roughly 300 to 400 miles down."],
+ ["🌋","A mantle plume","Some volcano chains, like Hawaii, may be fed by plumes of hot rock rising from deep in the mantle."],
+ ["🌊","A growing ocean","The Atlantic Ocean widens about 1 inch (2.5 cm) a year as North America and Europe drift apart."],
+ ["📡","Earth's CT scan","Thousands of seismometers record earthquake waves, and computers combine them into 3D maps of the mantle, a bit like a CT scan of the planet."],
+ ["🇮🇸","Iceland's rift","Iceland sits on the Mid-Atlantic Ridge, so you can stand in a valley between the North American and Eurasian plates."],
+ ["⏳","Super slow flow","Mantle rock flows so slowly that one trip around a convection loop may take tens of millions of years or more."]],
+core: [
+ ["🧭","A wandering pole","Earth's magnetic north pole wanders. In recent decades it drifted from Canada toward Siberia at up to about 30 miles a year."],
+ ["🔄","Pole flips","Earth's magnetic field has flipped many times, swapping north and south. The last full flip was about 780,000 years ago."],
+ ["🌌","The aurora connection","The magnetic field made by the core funnels the Sun's particles toward the poles, which is why auroras happen there."],
+ ["🧲","A Mars-size ball of iron","The core is mostly iron with some nickel, and the whole core is about the size of the planet Mars."],
+ ["🧊","A growing inner core","As Earth slowly cools, the inner core grows, freezing outward about a millimeter a year."],
+ ["🌀","A different spin","Earthquake waves suggest the inner core spins at a slightly different speed from the rest of the planet. Scientists are still debating exactly how."],
+ ["🔥","Earth's inner heat","Earth's inner heat comes partly from leftover heat from the planet's birth and partly from radioactive elements slowly breaking down."],
+ ["👩‍🔬","Inge Lehmann","Danish scientist Inge Lehmann discovered the solid inner core in 1936 by studying earthquake waves."]],
+sunlit: [
+ ["🐋","A humpback whale","Humpback whales sing long, complex songs that travel for miles underwater. Males in the same area share a song that slowly changes over time."],
+ ["🐢","A sea turtle","Many female sea turtles return to the beach where they hatched to lay their own eggs, sometimes decades later."],
+ ["🐬","A dolphin","Dolphins sleep with half their brain at a time, so one half stays alert to breathe and watch for danger."],
+ ["🪸","The Great Barrier Reef","Australia's Great Barrier Reef is the largest structure built by living things, and it can be seen from space."],
+ ["🦈","A whale shark","The whale shark is the biggest fish in the sea, up to about 40 feet long, yet it eats mostly tiny plankton."],
+ ["🐙","An octopus","An octopus has three hearts and blue blood, and it can change color in a fraction of a second."],
+ ["🐠","A clownfish","Clownfish live safely among stinging sea anemones, protected by a special slimy coating."],
+ ["🌊","Waves","Most ocean waves are made by wind. The stronger the wind, the longer it blows and the farther it travels, the bigger the waves."]],
+twilight: [
+ ["🦑","A vampire squid","The vampire squid isn't a vampire at all. It lives in low-oxygen water and gently eats drifting marine snow."],
+ ["🐟","Lanternfish","Glowing spots on a lanternfish's belly match the faint light from above, hiding its outline from predators below."],
+ ["🌈","A comb jelly","Comb jellies shimmer with rainbow colors as rows of tiny hair-like combs beat along their bodies and scatter light."],
+ ["🦐","A glowing shrimp","Some deep-sea shrimp spit out a cloud of glowing goo to dazzle a predator and escape."],
+ ["👀","A barreleye fish","The barreleye fish has a see-through head, and its tube-shaped eyes can rotate to look up through it."],
+ ["🦈","A cookiecutter shark","The small cookiecutter shark glows and takes round, cookie-shaped bites out of much bigger animals."],
+ ["🔦","A hatchetfish","Hatchetfish have glowing undersides that match the dim light from above, making them nearly invisible."],
+ ["🪢","A siphonophore","A siphonophore looks like one animal but is a colony of many tiny ones working together. One spotted in 2020 was about 150 feet long."]],
+midnight: [
+ ["🎣","An anglerfish","In some anglerfish species, the tiny male bites onto the much larger female and fuses with her body for life."],
+ ["🦑","A giant squid","Giant and colossal squid have the biggest eyes in the animal kingdom, about the size of a dinner plate."],
+ ["🐳","A sperm whale","Sperm whales make the loudest sounds of any animal, clicks of about 230 decibels."],
+ ["🐍","A gulper eel","The gulper eel has a mouth so huge it can swallow prey almost as big as itself."],
+ ["🐙","A dumbo octopus","The dumbo octopus flaps ear-like fins to swim and has been found nearly 23,000 feet down, deeper than any other known octopus."],
+ ["🪼","An Atolla jellyfish","When attacked, the Atolla jellyfish flashes a ring of blue lights like a burglar alarm, possibly calling bigger predators to scare off its attacker."],
+ ["🐡","A black swallower","The black swallower can stretch its stomach to swallow fish twice its own length."],
+ ["🔴","Red creatures","Many deep-sea animals are red. Red light doesn't reach this deep, so red looks black and hides them."]],
+vents: [
+ ["🪱","Giant tube worms","Giant tube worms have no mouth or stomach. Bacteria living inside them make all their food from chemicals."],
+ ["🦀","A yeti crab","Yeti crabs grow bacteria on their hairy arms, and some wave their claws over the vents, possibly to feed their bacteria."],
+ ["🐌","A scaly-foot snail","The scaly-foot snail builds iron minerals into its shell and scales, a kind of natural armor."],
+ ["🌡️","Hot and cold","Some vents spew water over 750°F (400°C), but animals live just inches away, where the water is cool."],
+ ["🚤","The Alvin submersible","Alvin, the sub that discovered vents in 1977, also explored the Titanic wreck in 1986. It has made more than 5,000 dives."],
+ ["⬛","A black smoker","The smoke from a black smoker is really tiny metal-sulfide particles that settle out and build the chimney."],
+ ["🐟","An eelpout","Eelpouts are fish that live around vents, feeding on tube worms and snails."],
+ ["🦐","A vent shrimp","Some vent shrimp have a light-sensing patch on their backs that may detect the faint glow given off by hot vents."]],
+abyss: [
+ ["🥒","A sea cucumber","Sea cucumbers are the vacuum cleaners of the abyss, slowly eating mud for its bits of food. Some deep-sea kinds can even swim."],
+ ["🕷️","A sea spider","Deep-sea sea spiders can have legs spanning over 2 feet, and their guts reach right into their legs."],
+ ["⚫","Manganese nodules","Potato-size lumps called manganese nodules dot the abyssal plain, growing only a few millimeters every million years."],
+ ["🐟","A tripod fish","The tripod fish stands on three long fin rays like stilts, facing the current to catch food drifting by."],
+ ["🧽","A glass sponge","Some deep-sea glass sponges are thought to live for thousands of years, among the oldest animals on Earth."],
+ ["🤖","A robot sub","Remotely operated vehicles, or ROVs, are robot subs linked to a ship by a long cable, letting scientists explore the deep from the ship."],
+ ["🥶","Near-freezing water","The deep ocean is near freezing almost everywhere, about 35°F (2°C), even under tropical seas."],
+ ["🔁","The ocean conveyor belt","Cold, salty water sinks near the poles and creeps along the deep seafloor. A drop of water may take about 1,000 years to travel the full global conveyor belt."]],
+trench: [
+ ["🦐","A supergiant amphipod","Deep-trench amphipods can grow far bigger than their shallow cousins. The supergiant amphipod can reach about a foot long."],
+ ["🛟","The Trieste","In 1960, the Trieste took Jacques Piccard and Don Walsh to the bottom. The trip down took almost five hours, and they stayed only 20 minutes."],
+ ["🎬","James Cameron's sub","In 2012, filmmaker James Cameron made the first solo dive to the Challenger Deep in his sub, the Deepsea Challenger."],
+ ["🧭","The Five Deeps","Explorer Victor Vescovo has dived to the Challenger Deep many times since 2019, and has reached the deepest point of all five oceans."],
+ ["🐟","The Mariana snailfish","The Mariana snailfish is a see-through, tadpole-like fish with soft bones, living around 26,000 feet down."],
+ ["🥤","A squashed cup","Pressure at the bottom can crush a foam cup to a fraction of its size. Scientists often send decorated cups down as souvenirs."],
+ ["🦠","Busy mud","The trench floor's mud is full of microbes. The trench funnels sinking food downhill, so the bottom collects more than the plains nearby."],
+ ["🗺️","A long trench","The Mariana Trench lies east of Guam and the Mariana Islands in the western Pacific, and it's about 1,500 miles long."]]
+};
+
+// two zoom levels per stop (Zoom In, then Zoom In again)
+const ZOOM = {
+space: ["Zooming toward the galaxy's bright center", "Closest view: thick clouds of stars and dust hide the black hole"],
+solar: ["Zooming in on the inner, rocky planets", "Closest view: Earth, the only planet known to have life"],
+moon: ["Zooming in on the Moon's dark plains, called seas", "Closest view: craters inside craters, some only a few feet wide"],
+iss: ["Zooming in on the space station's solar panels", "Closest view: its wings of solar panels are wider than a football field"],
+edge: ["Zooming in on the aurora's glowing curtain", "Closest view: the colors come from oxygen and nitrogen glowing"],
+weather: ["Zooming in on a towering storm cloud", "Closest view: the cloud is made of trillions of tiny droplets and ice"],
+mountain: ["Zooming in on Everest's summit ridge", "Closest view: the top layers are limestone from an ancient sea"],
+volcano: ["Zooming in on the glowing crater", "Closest view: lava at about 2,000°F, glowing orange and red"],
+cave: ["Zooming in on a stalactite", "Closest view: each drip leaves a ring of mineral thinner than paper"],
+crust: ["Zooming in on the rock layers", "Closest view: grains of minerals packed tight under pressure"],
+mantle: ["Zooming in on slowly flowing rock", "Closest view: crystals of green olivine, squeezed and hot"],
+core: ["Zooming in on the swirling liquid metal", "Closest view: the solid iron inner core at the very center"],
+sunlit: ["Zooming in on the reef", "Closest view: tiny drifting plankton, the start of the ocean food chain"],
+twilight: ["Zooming in on a glowing fish", "Closest view: its light organs, called photophores"],
+midnight: ["Zooming in on a glowing lure", "Closest view: the lure glows with light made by bacteria"],
+vents: ["Zooming in on the chimney", "Closest view: shimmering hot water pouring out of the vent"],
+abyss: ["Zooming in on the muddy floor", "Closest view: a trail left by a crawling sea cucumber"],
+trench: ["Zooming in on the trench floor", "Closest view: amphipods gathering on a bit of food"]
+};
+
+// Which window you're looking out of, and which moving scene plays outside it
+const WINDOW = {
+space:["ship","🚀 Spaceship window"], solar:["ship","🚀 Spaceship window"], moon:["ship","🚀 Spaceship window"], iss:["ship","🚀 Spaceship window"], edge:["ship","🚀 Spaceship window"],
+weather:["plane","✈️ Airplane window"], mountain:["rover","🚙 Rover windshield"], volcano:["rover","🚙 Rover windshield"],
+cave:["drill","🔩 Drill pod window"], crust:["drill","🔩 Drill pod window"], mantle:["drill","🔩 Drill pod window"], core:["drill","🔩 Drill pod window"],
+sunlit:["sub","⚓ Submarine porthole"], twilight:["sub","⚓ Submarine porthole"], midnight:["sub","⚓ Submarine porthole"], vents:["sub","⚓ Submarine porthole"], abyss:["sub","⚓ Submarine porthole"], trench:["sub","⚓ Submarine porthole"]
+};
+// page color as you travel (the descent)
+const SHADE = { space:"#04060f", solar:"#060a1a", moon:"#08102a", iss:"#0b1636", edge:"#101c48", weather:"#16335f",
+  mountain:"#1c3350", volcano:"#24180f", cave:"#16120c", crust:"#1c130b", mantle:"#240c06", core:"#2a1004",
+  sunlit:"#0b3a63", twilight:"#072447", midnight:"#04122a", vents:"#05101f", abyss:"#030a17", trench:"#02060f" };
+const HINTS = ["Psst! Tap the {e}. It has a great story.", "Ooh, what's that {e}? Let's check it out!", "Hey, see the {e}? Tap it. You'll like this one.", "Don't miss the {e}. Wow...Who Knew?"];
+const KIDHINTS = ["Psst! Tap the {e}!", "Ooh, what's that {e}? Tap it!", "Hey explorer, check out the {e}!", "Tap the {e}. It's super cool!"];
+
+// ---------- THE DIAGRAMS (hand-drawn SVG, matched to each stop's copy) ----------
+const C = { bg:"#0a1730", ink:"#e8f0ff", dim:"#9fb3d6", gold:"#F2B33D", cyan:"#4cc9f0", red:"#ff6b5a", green:"#59d38c", line:"#2b4a7a" };
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" fill="${o.c || C.ink}" font-size="${o.s || 14}" font-weight="${o.w || 700}" text-anchor="${o.a || "middle"}" font-family="Nunito,system-ui,sans-serif">${s}</text>`;
+const SVG = (inner, h = 360) => `<svg viewBox="0 0 640 ${h}" xmlns="http://www.w3.org/2000/svg" role="img"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${C.gold}"/></marker>
+<marker id="arc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${C.cyan}"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${C.red}"/></marker>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff6d0"/><stop offset=".4" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f7fc4"/><stop offset=".35" stop-color="#0f3f7a"/><stop offset="1" stop-color="#030b1c"/></linearGradient>
+</defs><rect width="640" height="${h}" rx="14" fill="${C.bg}"/>${inner}</svg>`;
+
+const DIAG = {
+space() {
+  let arms = "";
+  for (let a = 0; a < 4; a++) {
+    let d = "";
+    for (let t = 0; t <= 60; t++) {
+      const r = 14 + t * 2.3, th = a * Math.PI / 2 + t * 0.085;
+      d += (t ? "L" : "M") + (320 + r * Math.cos(th)).toFixed(1) + "," + (175 + r * 0.62 * Math.sin(th)).toFixed(1);
+    }
+    arms += `<path d="${d}" fill="none" stroke="#7fa8ff" stroke-opacity=".55" stroke-width="10" stroke-linecap="round"/>`;
+  }
+  return SVG(`<circle cx="320" cy="175" r="60" fill="url(#glow)"/>${arms}
+  <circle cx="320" cy="175" r="5" fill="#fff"/><line x1="320" y1="175" x2="190" y2="95" stroke="${C.dim}"/>${T(185, 90, "Center: black hole", { s: 12, c: C.dim, a: "end" })}
+  <circle cx="420" cy="230" r="7" fill="${C.gold}"/><line x1="420" y1="230" x2="470" y2="280" stroke="${C.gold}" stroke-width="2"/>
+  ${T(470, 298, "You are here: our Sun", { c: C.gold, s: 14 })}
+  <line x1="320" y1="175" x2="420" y2="230" stroke="${C.gold}" stroke-dasharray="5 5"/>${T(540, 210, "26,000 light-years", { s: 12, c: C.gold })}${T(540, 226, "Sun to center", { s: 11, c: C.dim })}
+  <line x1="180" y1="330" x2="460" y2="330" stroke="${C.cyan}" stroke-width="2" marker-start="url(#arc)" marker-end="url(#arc)"/>
+  ${T(320, 322, "About 100,000 light-years across", { s: 13, c: C.cyan })}${T(320, 30, "The Milky Way, seen from above", { s: 17 })}`);
+},
+solar() {
+  const P = [["Mercury", .39, 4, "#b5b5b5"], ["Venus", .72, 6, "#e8c27a"], ["Earth", 1, 6.5, "#4cc9f0"], ["Mars", 1.52, 5, "#e06b4a"], ["Jupiter", 5.2, 15, "#d9a77a"], ["Saturn", 9.54, 13, "#e8d39a"], ["Uranus", 19.2, 9, "#8fe0e6"], ["Neptune", 30.1, 9, "#5b7cff"]];
+  let s = `<circle cx="62" cy="185" r="60" fill="url(#glow)"/><circle cx="62" cy="185" r="28" fill="#ffd27a"/>${T(62, 240, "Sun", { s: 13 })}`;
+  P.forEach(([n, au, r, col], i) => {
+    const x = 125 + i * 70;
+    s += `<circle cx="${x}" cy="185" r="${r}" fill="${col}"/>`;
+    if (n === "Saturn") s += `<ellipse cx="${x}" cy="185" rx="${r + 9}" ry="4" fill="none" stroke="#e8d39a" stroke-width="2"/>`;
+    s += T(x, i % 2 ? 222 : 150 - r, n, { s: 12 });
+    s += T(x, i % 2 ? 238 : 134 - r, au + " AU", { s: 11, c: C.gold });
+  });
+  return SVG(s + `<line x1="60" y1="185" x2="630" y2="185" stroke="${C.line}" stroke-dasharray="3 6"/>
+  ${T(320, 30, "The Sun and its 8 planets, in order", { s: 17 })}${T(320, 330, "1 AU = Earth's distance from the Sun (93 million miles). Spacing squeezed to fit.", { s: 12, c: C.dim })}`);
+},
+moon() {
+  let phases = "";
+  for (let i = 0; i < 8; i++) {
+    const x = 120 + i * 57, f = i / 8;
+    const lit = Math.cos(f * 2 * Math.PI); // 1 new .. -1 full
+    const rx = Math.abs(lit) * 16;
+    const right = i <= 4; // waxing lit on right
+    phases += `<circle cx="${x}" cy="318" r="16" fill="#26324a"/>`;
+    if (i !== 0) {
+      const sweepOuter = right ? 1 : 0;
+      const inner = lit > 0 ? (right ? 0 : 1) : (right ? 1 : 0);
+      phases += `<path d="M${x},302 A16,16 0 0 ${sweepOuter} ${x},334 A${rx.toFixed(1)},16 0 0 ${inner} ${x},302 Z" fill="#f2efe4"/>`;
+    }
+  }
+  return SVG(`${T(320, 30, "How the Moon makes the tides", { s: 17 })}
+  <ellipse cx="220" cy="150" rx="105" ry="78" fill="#1f7fc4" opacity=".45"/>
+  <circle cx="220" cy="150" r="66" fill="#2f6f3e"/><circle cx="220" cy="150" r="66" fill="none" stroke="#4cc9f0" stroke-width="2"/>
+  ${T(220, 155, "Earth", { s: 15 })}${T(98, 150, "High tide", { s: 12, c: C.cyan, a: "end" })}${T(345, 150, "High tide", { s: 12, c: C.cyan, a: "start" })}
+  ${T(220, 62, "Low tide", { s: 12, c: C.dim })}${T(220, 246, "Low tide", { s: 12, c: C.dim })}
+  <circle cx="540" cy="150" r="20" fill="#d9d6cc"/>${T(540, 192, "Moon", { s: 14 })}
+  <line x1="420" y1="150" x2="510" y2="150" stroke="${C.gold}" stroke-width="2" marker-start="url(#ar)"/>${T(465, 140, "gravity pull", { s: 12, c: C.gold })}
+  ${T(320, 284, "Moon phases (about 29.5 days)", { s: 12, c: C.dim })}${phases}`);
+},
+iss() {
+  return SVG(`${T(320, 30, "Three famous orbit heights", { s: 17 })}
+  <circle cx="320" cy="200" r="150" fill="none" stroke="${C.line}" stroke-dasharray="4 6"/>
+  <circle cx="320" cy="200" r="105" fill="none" stroke="${C.line}" stroke-dasharray="4 6"/>
+  <circle cx="320" cy="200" r="62" fill="none" stroke="${C.cyan}" stroke-width="2"/>
+  <circle cx="320" cy="200" r="50" fill="#1f7fc4"/><path d="M290,185 q20,-25 45,-5 q10,25 -15,30 q-25,0 -30,-25z" fill="#2f6f3e"/>
+  <rect x="373" y="166" width="16" height="8" fill="${C.gold}"/>${T(395, 160, "Space station: 250 mi", { s: 12, c: C.gold, a: "start" })}
+  <circle cx="230" cy="125" r="6" fill="${C.cyan}"/>${T(222, 112, "GPS: 12,550 mi", { s: 12, c: C.cyan, a: "end" })}
+  <circle cx="470" cy="200" r="6" fill="${C.green}"/>${T(480, 205, "Weather/TV:", { s: 12, c: C.green, a: "start" })}${T(480, 221, "22,236 mi", { s: 12, c: C.green, a: "start" })}
+  ${T(320, 205, "Earth", { s: 13 })}${T(320, 352, "Rings not to scale: the real gaps are much bigger.", { s: 12, c: C.dim })}`, 360);
+},
+edge() {
+  const L = [["Thermosphere", "aurora glow, space station far above", 60, "#2a1f5c"], ["Mesosphere", "meteors burn up (45 to 75 mi)", 130, "#1e2f6b"], ["Stratosphere", "ozone layer", 195, "#1b4a8a"], ["Troposphere", "weather, clouds, jets", 260, "#2a6fb0"]];
+  let s = "";
+  L.forEach(([n, d, y, col]) => { s += `<rect x="40" y="${y}" width="560" height="65" fill="${col}"/>` + T(60, y + 30, n, { a: "start", s: 15 }) + T(60, y + 50, d, { a: "start", s: 12, c: C.dim }); });
+  return SVG(`${T(320, 34, "Layers of the atmosphere", { s: 17 })}${s}
+  <path d="M400,95 q30,-25 60,0 q30,25 60,0" fill="none" stroke="${C.green}" stroke-width="5" opacity=".9"/>
+  <line x1="40" y1="128" x2="600" y2="128" stroke="${C.gold}" stroke-width="2" stroke-dasharray="8 6"/>${T(596, 145, "Kármán line: 62 miles (100 km)", { s: 12, c: C.gold, a: "end" })}
+  <line x1="520" y1="190" x2="545" y2="165" stroke="#fff" stroke-width="2"/><circle cx="545" cy="165" r="3" fill="#ffd27a"/>
+  ${T(320, 345, "Typical tops: 7 to 10 mi, 31 mi, 53 mi; thermosphere to about 370 mi", { s: 12, c: C.dim })}`);
+},
+weather() {
+  return SVG(`${T(320, 30, "The water cycle", { s: 17 })}
+  <circle cx="570" cy="70" r="40" fill="url(#glow)"/><circle cx="570" cy="70" r="20" fill="#ffd27a"/>
+  <path d="M0,300 L260,300 L260,360 L0,360 Z" fill="#1f7fc4"/>${T(110, 335, "Ocean", { s: 14 })}
+  <path d="M260,300 L380,240 L460,170 L540,230 L640,250 L640,360 L260,360 Z" fill="#2f6f3e"/>
+  <path d="M470,190 q-20,60 -110,80 q-60,15 -100,30" fill="none" stroke="${C.cyan}" stroke-width="4"/>${T(400, 292, "Rivers flow back", { s: 12, c: C.cyan })}
+  <g fill="#dfe8f5"><circle cx="300" cy="95" r="26"/><circle cx="330" cy="82" r="32"/><circle cx="365" cy="96" r="26"/><rect x="290" y="96" width="90" height="22" rx="10"/></g>
+  ${T(335, 140, "Condensation: clouds form", { s: 12, c: C.dim })}
+  <line x1="120" y1="285" x2="250" y2="125" stroke="${C.gold}" stroke-width="2.5" marker-end="url(#ar)"/>${T(120, 200, "Evaporation", { s: 13, c: C.gold })}
+  ${[0, 1, 2, 3, 4, 5].map(i => `<line x1="${400 + i * 14}" y1="${150 + (i % 2) * 8}" x2="${394 + i * 14}" y2="${172 + (i % 2) * 8}" stroke="${C.cyan}" stroke-width="2.5"/>`).join("")}
+  ${T(470, 160, "Rain and snow", { s: 12, c: C.cyan, a: "start" })}`);
+},
+mountain() {
+  return SVG(`${T(320, 30, "How the Himalayas were built", { s: 17 })}
+  <path d="M0,250 L250,250 L300,190 L330,90 L360,150 L390,110 L430,210 L640,250 L640,360 L0,360 Z" fill="#5a4a3a"/>
+  <path d="M318,118 L330,90 L342,118 Z" fill="#fff"/><path d="M380,128 L390,110 L398,130 Z" fill="#fff"/>
+  <path d="M0,250 L300,250 L330,300 L0,300 Z" fill="#8a6a4a"/><path d="M330,250 L640,250 L640,300 L330,300 Z" fill="#6a5a7a"/>
+  ${T(120, 280, "Indian Plate", { s: 14 })}${T(500, 280, "Eurasian Plate", { s: 14 })}
+  <line x1="130" y1="325" x2="250" y2="325" stroke="${C.gold}" stroke-width="3" marker-end="url(#ar)"/><line x1="510" y1="325" x2="390" y2="325" stroke="${C.gold}" stroke-width="3" marker-end="url(#ar)"/>
+  ${T(320, 330, "Plates push", { s: 12, c: C.gold })}${T(320, 350, "together", { s: 12, c: C.gold })}
+  <line x1="330" y1="90" x2="430" y2="60" stroke="${C.ink}"/>${T(436, 64, "Everest: 29,032 ft", { s: 13, a: "start", c: C.gold })}
+  ${T(470, 160, "Crust crumples upward", { s: 12, c: C.dim, a: "start" })}`);
+},
+volcano() {
+  return SVG(`${T(320, 30, "Inside a volcano", { s: 17 })}
+  <path d="M0,200 L220,200 L300,90 L340,90 L420,200 L640,200 L640,360 L0,360 Z" fill="#4a3a32"/>
+  <path d="M245,180 L305,100 M260,190 L310,110 M395,180 L335,100 M380,190 L330,110" stroke="#6a5446" stroke-width="2" fill="none"/>
+  <ellipse cx="320" cy="310" rx="120" ry="34" fill="${C.red}"/><ellipse cx="320" cy="310" rx="120" ry="34" fill="none" stroke="#ffb199" stroke-width="2"/>
+  ${T(320, 315, "Magma chamber", { s: 14 })}
+  <path d="M312,276 L312,92 L328,92 L328,276 Z" fill="#ff8a5a"/>${T(345, 200, "Conduit (pipe)", { s: 12, a: "start" })}
+  <path d="M330,95 q40,30 70,100" fill="none" stroke="#ff8a5a" stroke-width="7"/>${T(415, 160, "Lava flow", { s: 12, a: "start", c: "#ffb199" })}
+  <g fill="#8d8d8d" opacity=".85"><circle cx="322" cy="74" r="13"/><circle cx="345" cy="64" r="14"/><circle cx="370" cy="58" r="12"/></g>
+  ${T(390, 62, "Ash and gas", { s: 12, a: "start", c: C.dim })}${T(250, 88, "Vent", { s: 12, a: "end" })}<line x1="255" y1="85" x2="305" y2="92" stroke="${C.ink}"/>
+  ${T(110, 250, "Layers of old lava and ash", { s: 12, c: C.dim })}${T(320, 352, "Chamber often 1 to 6 miles (2 to 10 km) down", { s: 12, c: C.gold })}`);
+},
+cave() {
+  let st = "";
+  [220, 250, 300, 380, 420].forEach((x, i) => { const h = [40, 28, 50, 34, 44][i]; st += `<path d="M${x - 8},150 L${x},${150 + h} L${x + 8},150 Z" fill="#d9c9a8"/>`; });
+  [230, 300, 395, 430].forEach((x, i) => { const h = [26, 22, 30, 20][i]; st += `<path d="M${x - 10},260 L${x},${260 - h} L${x + 10},260 Z" fill="#d9c9a8"/>`; });
+  return SVG(`${T(320, 30, "How a limestone cave forms", { s: 17 })}
+  <rect x="0" y="60" width="640" height="26" fill="#3d5a2e"/>${T(600, 78, "Soil", { s: 12, a: "end" })}
+  <rect x="0" y="86" width="640" height="274" fill="#8a8170"/>
+  ${[110, 150, 290, 320].map(y => `<line x1="0" y1="${y}" x2="640" y2="${y}" stroke="#776f60" stroke-width="2"/>`).join("")}
+  <path d="M170,150 Q320,120 470,150 L490,260 Q320,285 150,260 Z" fill="#1d1a16"/>
+  ${st}<rect x="345" y="150" width="14" height="110" fill="#d9c9a8"/>${T(352, 300, "Column", { s: 12 })}
+  ${T(150, 175, "Stalactite", { s: 12, c: C.gold, a: "end" })}<line x1="152" y1="171" x2="214" y2="168" stroke="${C.gold}"/>${T(225, 285, "Stalagmite", { s: 12, c: C.gold })}
+  ${[0, 1, 2, 3].map(i => `<line x1="${90 + i * 140}" y1="40" x2="${84 + i * 140}" y2="56" stroke="${C.cyan}" stroke-width="2.5"/>`).join("")}${T(40, 50, "Rain", { s: 12, c: C.cyan, a: "start" })}
+  <path d="M120,86 L140,150 L170,190" fill="none" stroke="${C.cyan}" stroke-width="3" stroke-dasharray="6 4"/>${T(12, 215, "Slightly acidic", { s: 12, c: C.cyan, a: "start" })}${T(12, 231, "water", { s: 12, c: C.cyan, a: "start" })}
+  <path d="M150,255 Q320,275 490,255" fill="none" stroke="${C.cyan}" stroke-width="5" opacity=".8"/>${T(560, 270, "Underground stream", { s: 12, c: C.cyan })}
+  ${T(560, 120, "Limestone", { s: 13 })}`);
+},
+crust() {
+  return SVG(`${T(320, 30, "Thick crust, thin crust", { s: 17 })}
+  <path d="M0,70 L300,70 L340,110 L640,110 L640,140 L340,140 L300,250 L0,250 Z" fill="#8a7158"/>
+  <rect x="340" y="110" width="300" height="30" fill="#4a5a6a"/>
+  <path d="M0,250 L300,250 L340,140 L640,140 L640,360 L0,360 Z" fill="#b24a2a"/>
+  <rect x="340" y="80" width="300" height="30" fill="#1f7fc4" opacity=".6"/>${T(490, 100, "Ocean", { s: 12 })}
+  ${T(150, 160, "Continental crust", { s: 15 })}${T(150, 180, "20 to 30 miles thick", { s: 12, c: C.dim })}
+  ${T(490, 130, "Ocean crust: 3 to 6 miles", { s: 12 })}${T(320, 320, "Mantle", { s: 16 })}
+  <line x1="0" y1="250" x2="300" y2="250" stroke="${C.gold}" stroke-width="2" stroke-dasharray="6 4"/>${T(20, 270, "Moho (crust meets mantle)", { s: 12, c: C.gold, a: "start" })}
+  <line x1="90" y1="70" x2="90" y2="130" stroke="${C.red}" stroke-width="4"/>${T(100, 112, "Kola borehole: 7.6 mi", { s: 12, c: "#ffd0c8", a: "start" })}
+  ${T(100, 128, "(only about 1/3 of the way)", { s: 11, c: "#ffd0c8", a: "start" })}`);
+},
+mantle() {
+  return SVG(`${T(320, 30, "Convection in the mantle", { s: 17 })}
+  <path d="M40,330 A280,280 0 0 1 600,330 Z" fill="#b24a2a"/>
+  <path d="M40,330 A280,280 0 0 1 600,330" fill="none" stroke="#8a7158" stroke-width="14"/>
+  <path d="M190,330 A130,130 0 0 1 450,330 Z" fill="#f2a33d"/>${T(320, 315, "Core", { s: 15, c: "#3a1a0a" })}
+  <path d="M200,300 C150,200 200,130 280,105" fill="none" stroke="${C.gold}" stroke-width="3" marker-end="url(#ar)"/>
+  <path d="M260,90 C200,80 120,140 110,240" fill="none" stroke="${C.cyan}" stroke-width="3" marker-end="url(#arc)"/>
+  <path d="M440,300 C490,200 440,130 360,105" fill="none" stroke="${C.gold}" stroke-width="3" marker-end="url(#ar)"/>
+  <path d="M380,90 C440,80 520,140 530,240" fill="none" stroke="${C.cyan}" stroke-width="3" marker-end="url(#arc)"/>
+  ${T(320, 170, "Mantle", { s: 16 })}${T(320, 190, "1,800 miles thick", { s: 12, c: C.dim })}
+  ${T(220, 352, "Gold arrows: hot rock rises", { s: 12, c: C.gold })}${T(440, 352, "Blue arrows: cooler rock sinks", { s: 12, c: C.cyan })}
+  <line x1="250" y1="58" x2="200" y2="65" stroke="${C.ink}" stroke-width="2" marker-end="url(#ar)"/><line x1="390" y1="58" x2="440" y2="65" stroke="${C.ink}" stroke-width="2" marker-end="url(#ar)"/>
+  ${T(320, 55, "Plates dragged apart", { s: 12 })}`);
+},
+core() {
+  const R = [["Crust", 300, "#8a7158", "0 to 20-30 mi"], ["Mantle", 290, "#b24a2a", "to 1,800 mi"], ["Outer core (liquid)", 160, "#f2a33d", "to 3,200 mi"], ["Inner core (solid)", 72, "#ffe08a", "3,959 mi: center"]];
+  let s = "";
+  R.forEach(([n, r, col]) => { s += `<path d="M${320 - r},340 A${r},${r} 0 0 1 ${320 + r},340 Z" fill="${col}"/>`; });
+  const lab = [[60, 120, "Crust", "0 to 20-30 mi", 30, 335], [80, 175, "Mantle", "down to 1,800 mi", 100, 260], [470, 175, "Outer core: liquid", "down to 3,200 mi", 410, 250], [470, 105, "Inner core: solid", "center: 3,959 mi", 345, 300]];
+  lab.forEach(([x, y, n, d, px, py]) => { s += `<line x1="${x + (x > 320 ? 0 : 60)}" y1="${y + 8}" x2="${px}" y2="${py}" stroke="${C.ink}" stroke-opacity=".6"/>` + T(x, y, n, { a: x > 320 ? "start" : "start", s: 13 }) + T(x, y + 16, d, { a: "start", s: 11, c: C.gold }); });
+  return SVG(`${T(320, 30, "Earth's layers, surface to center", { s: 17 })}${s}`);
+},
+sunlit() {
+  const bands = [["Red", 15, "#ff5a5a"], ["Orange", 50, "#ff9a3d"], ["Yellow", 100, "#ffd23d"], ["Green", 160, "#59d38c"], ["Blue", 225, "#4c8cf0"]];
+  let s = `<rect x="40" y="60" width="560" height="270" fill="url(#sea)"/>`;
+  bands.forEach(([n, h, col], i) => { const x = 110 + i * 100; s += `<rect x="${x}" y="60" width="34" height="${h}" fill="${col}" opacity=".85"/>` + T(x + 17, 60 + h + 18, n, { s: 12 }); });
+  return SVG(`${T(320, 34, "Sunlight fades with depth", { s: 17 })}${s}
+  <line x1="40" y1="330" x2="600" y2="330" stroke="${C.gold}" stroke-dasharray="6 4"/>${T(48, 325, "656 ft (200 m): too dark for plants", { s: 12, c: C.gold, a: "start" })}
+  ${T(48, 76, "Surface", { s: 12, a: "start" })}${T(320, 352, "Each color shows roughly how deep that light reaches", { s: 12, c: C.dim })}`);
+},
+twilight() {
+  let fish = "";
+  for (let i = 0; i < 7; i++) fish += `<circle cx="${110 + i * 26}" cy="${270 + (i % 3) * 12}" r="4" fill="${C.cyan}"/><circle cx="${420 + i * 26}" cy="${110 + (i % 3) * 12}" r="4" fill="${C.cyan}"/>`;
+  return SVG(`${T(320, 30, "The biggest migration on Earth, every day", { s: 17 })}
+  <rect x="40" y="60" width="270" height="270" fill="url(#sea)"/><rect x="330" y="60" width="270" height="270" fill="#06112a"/><rect x="330" y="60" width="270" height="270" fill="url(#sea)" opacity=".35"/>
+  ${T(175, 85, "DAY: hiding deep", { s: 14 })}${T(465, 85, "NIGHT: feeding near the top", { s: 14 })}
+  <circle cx="290" cy="50" r="12" fill="#ffd27a"/><circle cx="580" cy="50" r="10" fill="#e8e8e8"/>
+  ${fish}<line x1="320" y1="290" x2="400" y2="140" stroke="${C.gold}" stroke-width="3" marker-end="url(#ar)"/>${T(395, 230, "Swim up at dusk", { s: 12, c: C.gold, a: "start" })}
+  <line x1="40" y1="250" x2="310" y2="250" stroke="${C.dim}" stroke-dasharray="4 4"/>${T(48, 245, "Twilight zone (656 to 3,280 ft)", { s: 11, c: C.dim, a: "start" })}
+  ${T(320, 352, "Glowing dots = animals that make their own light", { s: 12, c: C.dim })}`);
+},
+midnight() {
+  const B = [["Surface", 1, "1 atm"], ["Midnight zone, 6,560 ft", 200, "about 200 atm"], ["Abyss, 16,400 ft", 500, "about 500 atm"], ["Trench bottom, 35,900 ft", 1086, "over 1,000 atm"]];
+  let s = "";
+  B.forEach(([n, v, l], i) => { const y = 80 + i * 62, w = Math.max(6, v / 1086 * 380); s += T(40, y + 16, n, { a: "start", s: 13 }) + `<rect x="40" y="${y + 24}" width="${w}" height="20" rx="4" fill="${i === 1 ? C.gold : C.cyan}"/>` + T(50 + w, y + 40, l, { a: "start", s: 12, c: i === 1 ? C.gold : C.ink }); });
+  return SVG(`${T(320, 34, "Water pressure grows with depth", { s: 17 })}${s}
+  ${T(320, 345, "Every 33 feet (10 m) of water adds about 1 atmosphere (14.7 psi)", { s: 12, c: C.dim })}`);
+},
+vents() {
+  return SVG(`${T(320, 30, "How a hydrothermal vent works", { s: 17 })}
+  <rect x="0" y="50" width="640" height="190" fill="url(#sea)"/>
+  <rect x="0" y="240" width="640" height="120" fill="#3a3330"/><ellipse cx="320" cy="345" rx="150" ry="22" fill="${C.red}"/>${T(320, 350, "Magma", { s: 13 })}
+  <path d="M290,240 L300,150 L340,150 L350,240 Z" fill="#4a403a"/>
+  <g fill="#222" opacity=".9"><circle cx="320" cy="135" r="16"/><circle cx="312" cy="112" r="18"/><circle cx="330" cy="88" r="20"/><circle cx="318" cy="66" r="18"/></g>
+  ${T(380, 95, "Black smoker plume: up to 750°F", { s: 12, a: "start", c: "#ffb199" })}
+  <path d="M120,240 L150,290 L260,320" fill="none" stroke="${C.cyan}" stroke-width="3" marker-end="url(#arc)"/>${T(20, 262, "Cold seawater seeps in", { s: 12, c: C.cyan, a: "start" })}
+  <path d="M300,320 L315,250" fill="none" stroke="${C.gold}" stroke-width="3" marker-end="url(#ar)"/>${T(450, 300, "Heated, full of minerals,", { s: 12, c: C.gold })}${T(450, 316, "it shoots back up", { s: 12, c: C.gold })}
+  ${[0, 1, 2, 3].map(i => `<line x1="${380 + i * 12}" y1="240" x2="${380 + i * 12}" y2="${200 - (i % 2) * 10}" stroke="#fff" stroke-width="4"/><circle cx="${380 + i * 12}" cy="${198 - (i % 2) * 10}" r="4" fill="${C.red}"/>`).join("")}
+  ${T(450, 215, "Tube worms", { s: 12, a: "start" })}${T(200, 170, "Mineral chimney", { s: 12, a: "end" })}<line x1="205" y1="166" x2="292" y2="190" stroke="${C.ink}"/>`);
+},
+abyss() {
+  return SVG(`${T(320, 30, "The shape of the ocean floor", { s: 17 })}
+  <rect x="0" y="55" width="640" height="18" fill="#1f7fc4"/>
+  <path d="M0,55 L0,90 L90,95 L150,230 L330,240 L370,170 L410,240 L540,245 L570,340 L600,245 L640,240 L640,55 Z" fill="url(#sea)"/>
+  <path d="M0,90 L90,95 L150,230 L330,240 L370,170 L410,240 L540,245 L570,340 L600,245 L640,240 L640,360 L0,360 Z" fill="#4a3f36"/>
+  ${T(45, 115, "Shelf", { s: 12 })}${T(150, 160, "Slope", { s: 12, a: "end" })}
+  ${T(245, 268, "Abyssal plain", { s: 14, c: C.gold })}${T(245, 286, "13,000 to 20,000 ft", { s: 11, c: C.gold })}
+  ${T(370, 160, "Mid-ocean ridge", { s: 12 })}${T(570, 300, "Trench", { s: 12, a: "start" })}
+  ${T(470, 268, "Abyssal plain", { s: 12, c: C.gold })}${T(320, 350, "Shapes not to scale", { s: 12, c: C.dim })}`);
+},
+trench() {
+  const sc = 0.0245; // pixels per meter
+  const top = 60, bot = top + 10935 * sc, evH = 8849 * sc;
+  return SVG(`${T(320, 30, "Mount Everest inside the Challenger Deep", { s: 17 })}
+  <rect x="0" y="${top}" width="640" height="${bot - top}" fill="url(#sea)"/>
+  <rect x="0" y="${bot}" width="640" height="${360 - bot}" fill="#4a3f36"/>
+  <path d="M230,${bot} L320,${bot - evH} L410,${bot} Z" fill="#7a6a5a"/><path d="M305,${bot - evH + 40} L320,${bot - evH} L335,${bot - evH + 40} Z" fill="#fff"/>
+  ${T(320, bot - 20, "Everest: 29,032 ft", { s: 13 })}
+  <line x1="470" y1="${top}" x2="470" y2="${bot - evH}" stroke="${C.gold}" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  ${T(480, (top + bot - evH) / 2 - 3, "Over a mile of", { s: 12, c: C.gold, a: "start" })}${T(480, (top + bot - evH) / 2 + 13, "water still above", { s: 12, c: C.gold, a: "start" })}
+  <line x1="580" y1="${top}" x2="580" y2="${bot}" stroke="${C.cyan}" stroke-width="2" marker-start="url(#arc)" marker-end="url(#arc)"/>
+  ${T(574, bot - 6, "35,900 ft", { s: 12, c: C.cyan, a: "end" })}${T(10, top + 16, "Sea level", { s: 12, a: "start" })}
+  ${T(320, 352, "Drawn to scale", { s: 12, c: C.dim })}`);
+}
+};
+
+// ---------- MOVING SCENES OUTSIDE THE WINDOW (drawn live on a canvas, no cost to run) ----------
+const motion = { on: !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) };
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function makeScene(canvas, id) {
+  const ctx = canvas.getContext("2d");
+  let W = 0, H = 0, raf = 0, t0 = performance.now(), parts = [], dead = false;
+  function size() {
+    const r = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, r.width); H = Math.max(180, r.height);
+    canvas.width = W * d; canvas.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    seed();
+  }
+  function seed() {
+    parts = [];
+    const n = { space: 220, solar: 140, moon: 160, iss: 120, edge: 120, weather: 9, mountain: 70, volcano: 40, cave: 14, crust: 0, mantle: 30, core: 40,
+      sunlit: 40, twilight: 50, midnight: 70, vents: 50, abyss: 90, trench: 90 }[id] || 60;
+    for (let i = 0; i < n; i++) parts.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random(), s: Math.random(), p: Math.random() * 6.28 });
+  }
+  const sky = (a, b) => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
+  const circ = (x, y, r, c) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fillStyle = c; ctx.fill(); };
+  const glow = (x, y, r, c) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+  const stars = (t, speed, tw) => parts.forEach(p => { const x = (p.x - t * speed * (0.3 + p.s)) % W; const a = .4 + .6 * Math.abs(Math.sin(p.p + t * tw)); circ(x < 0 ? x + W : x, p.y, .4 + p.r * 1.3, `rgba(255,255,255,${a})`); });
+  const snow = (t, speed, col) => parts.forEach(p => { const y = (p.y + t * speed * (0.4 + p.s)) % H; circ(p.x + Math.sin(t * .5 + p.p) * 6, y, .6 + p.r * 1.6, col); });
+  const rise = (t, speed, col) => parts.forEach(p => { let y = (p.y - t * speed * (0.4 + p.s)) % H; if (y < 0) y += H; circ(p.x + Math.sin(t + p.p) * 4, y, 1 + p.r * 3, col); });
+  const D = {
+    space(t) { sky("#02030a", "#090a24"); glow(W * .62, H * .5, H * .7, "rgba(255,220,160,.35)");
+      ctx.save(); ctx.translate(W * .62, H * .5); ctx.rotate(t * .01); ctx.scale(1, .45);
+      for (let a = 0; a < 2; a++) { ctx.beginPath(); for (let k = 0; k < 90; k++) { const r = 8 + k * 2.6, th = a * Math.PI + k * .09; ctx.lineTo(r * Math.cos(th), r * Math.sin(th)); } ctx.strokeStyle = "rgba(150,180,255,.35)"; ctx.lineWidth = 14; ctx.stroke(); }
+      ctx.restore(); stars(t, 2, .8); },
+    solar(t) { sky("#02030a", "#07102a"); stars(t, .6, .5); const cx = W * .2, cy = H * .55; glow(cx, cy, 140, "rgba(255,200,90,.8)"); circ(cx, cy, 34, "#ffd27a");
+      [[70, "#b5b5b5", 3, 1.6], [110, "#e8c27a", 5, 1.2], [160, "#4cc9f0", 5.5, 1], [210, "#e06b4a", 4, .8], [300, "#d9a77a", 12, .45], [400, "#e8d39a", 10, .33]].forEach(([r, c, s, sp]) => {
+        ctx.beginPath(); ctx.ellipse(cx, cy, r, r * .3, 0, 0, 6.283); ctx.strokeStyle = "rgba(120,150,210,.18)"; ctx.lineWidth = 1; ctx.stroke();
+        const a = t * .08 * sp + r; circ(cx + r * Math.cos(a), cy + r * .3 * Math.sin(a), s, c); }); },
+    moon(t) { sky("#000", "#05060d"); stars(t, .3, .4);
+      const ex = W * .78, ey = H * .3, er = Math.min(W, H) * .14; circ(ex, ey, er, "#1f6fb5");
+      ctx.save(); ctx.beginPath(); ctx.arc(ex, ey, er, 0, 6.283); ctx.clip();
+      for (let k = 0; k < 4; k++) { const x = ex - er + ((t * 6 + k * er * .7) % (er * 2.8)) - er * .4; ctx.beginPath(); ctx.ellipse(x, ey + (k % 2 ? -er * .3 : er * .25), er * .35, er * .22, .3, 0, 6.283); ctx.fillStyle = "#2f7a3e"; ctx.fill(); }
+      ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(ex + er * .2, ey - er, er, er * 2); ctx.restore();
+      ctx.fillStyle = "#8d8a82"; ctx.beginPath(); ctx.moveTo(0, H * .72); for (let x = 0; x <= W; x += 20) ctx.lineTo(x, H * .72 + Math.sin(x * .02) * 8); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      [[.2, .85, 30], [.5, .8, 18], [.7, .9, 40]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.ellipse(W * x, H * y, r, r * .3, 0, 0, 6.283); ctx.fillStyle = "#6c6a64"; ctx.fill(); }); },
+    iss(t) { sky("#000", "#020414"); stars(t, .4, .5);
+      const R = W * 1.6, cy = H + R * .82, a = t * .02;
+      const g = ctx.createRadialGradient(W / 2, cy, R * .9, W / 2, cy, R * 1.03); g.addColorStop(0, "#1b5fa8"); g.addColorStop(.97, "#4aa3e8"); g.addColorStop(1, "rgba(120,200,255,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(W / 2, cy, R * 1.03, 0, 6.283); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(W / 2, cy, R, 0, 6.283); ctx.clip();
+      for (let k = 0; k < 9; k++) { const x = ((k * 160 - t * 14) % (W + 300)) - 150; ctx.beginPath(); ctx.ellipse(x < -150 ? x + W + 300 : x, H * .82 + (k % 3) * 18, 70, 12, 0, 0, 6.283); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fill(); }
+      ctx.restore(); },
+    edge(t) { sky("#020414", "#0d1f4a"); stars(t, .3, .6);
+      for (let b = 0; b < 3; b++) { ctx.beginPath(); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, H * (.3 + b * .08) + Math.sin(x * .012 + t * .5 + b) * 20); ctx.lineTo(W, H * .75); ctx.lineTo(0, H * .75); ctx.closePath();
+        const g = ctx.createLinearGradient(0, H * .2, 0, H * .75); g.addColorStop(0, b === 2 ? "rgba(255,80,120,.18)" : "rgba(90,255,150,.28)"); g.addColorStop(1, "rgba(90,255,150,0)"); ctx.fillStyle = g; ctx.fill(); }
+      const R = W * 2, cy = H + R * .9; ctx.beginPath(); ctx.arc(W / 2, cy, R, 0, 6.283); ctx.fillStyle = "#0b2a55"; ctx.fill();
+      const m = (t * 40) % (W + 200); ctx.strokeStyle = "rgba(255,240,200,.8)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W - m, H * .15); ctx.lineTo(W - m + 50, H * .15 - 20); ctx.stroke(); },
+    weather(t) { sky("#3a86d0", "#b9dcf5");
+      parts.forEach((p, i) => { const x = ((p.x - t * (10 + p.s * 18)) % (W + 300)); const xx = x < -150 ? x + W + 300 : x, y = H * (.2 + p.r * .7), s = 40 + p.s * 60;
+        ctx.fillStyle = "rgba(255,255,255,.9)"; [[0, 0, 1], [s * .6, -s * .25, .8], [s * 1.2, 0, .9], [s * .6, s * .1, .9]].forEach(([dx, dy, k]) => circ(xx + dx, y + dy, s * .45 * k, "rgba(255,255,255,.88)")); });
+      ctx.fillStyle = "#c9d3dc"; ctx.beginPath(); ctx.moveTo(-10, H * .9); ctx.quadraticCurveTo(W * .4, H * .78, W * .55, H * .8); ctx.lineTo(W * .5, H + 10); ctx.lineTo(-10, H + 10); ctx.fill(); },
+    mountain(t) { sky("#1d4f8f", "#a9cdea");
+      const ridge = (base, amp, col, sp, f) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 8) { const u = x + t * sp; ctx.lineTo(x, base - Math.abs(Math.sin(u * f)) * amp - Math.sin(u * f * 2.7) * amp * .3); } ctx.lineTo(W, H); ctx.fill(); };
+      ridge(H * .75, H * .35, "#7c8ca6", 2, .006); ridge(H * .85, H * .3, "#e9eef5", 4, .009); ridge(H * .98, H * .22, "#5b6577", 7, .013);
+      snow(t, 25, "rgba(255,255,255,.8)"); },
+    volcano(t) { sky("#2a1408", "#6b2a12");
+      ctx.fillStyle = "#2b1b14"; ctx.beginPath(); ctx.moveTo(W * .15, H); ctx.lineTo(W * .45, H * .35); ctx.lineTo(W * .58, H * .35); ctx.lineTo(W * .9, H); ctx.fill();
+      glow(W * .515, H * .35, 90 + Math.sin(t * 2) * 10, "rgba(255,120,40,.85)");
+      ctx.strokeStyle = "#ff6a2a"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(W * .56, H * .37); ctx.quadraticCurveTo(W * .64, H * .6 + Math.sin(t) * 4, W * .7, H * .95); ctx.stroke();
+      parts.forEach(p => { let y = (p.y - t * 12 * (0.3 + p.s)) % (H * .4); if (y < 0) y += H * .4; circ(W * .5 + (p.x / W - .5) * 120 + Math.sin(t * .3 + p.p) * 20, H * .33 - (H * .33 - y * .8), 12 + p.r * 22, "rgba(90,80,80,.25)"); });
+      for (let k = 0; k < 8; k++) { const ph = (t * .7 + k / 8) % 1; circ(W * .515 + Math.sin(k * 7) * 40 * ph, H * .35 - ph * H * .25 + ph * ph * H * .2, 2.5, `rgba(255,${150 + k * 10},60,${1 - ph})`); } },
+    cave(t) { sky("#0e0b08", "#1f1912"); glow(W * .5, H * .55, W * .5, "rgba(255,210,140,.18)");
+      ctx.fillStyle = "#3a3026"; for (let x = 0; x < W; x += 46) { const h = 30 + (x * 37 % 70); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 23, h); ctx.lineTo(x + 46, 0); ctx.fill(); }
+      for (let x = 20; x < W; x += 70) { const h = 20 + (x * 53 % 50); ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + 18, H - h); ctx.lineTo(x + 36, H); ctx.fill(); }
+      parts.forEach((p, i) => { const x = 23 + Math.floor(p.x / 46) * 46, top = 30 + (x * 37 % 70), ph = ((t * .4 + p.p) % 2) / 2, y = top + ph * (H - top); circ(x, y, 2, "rgba(140,200,255,.8)"); });
+      const bx = ((t * 50) % (W + 200)) - 100; ctx.fillStyle = "#000"; ctx.font = "26px serif"; ctx.fillText("🦇", bx, H * .3 + Math.sin(t * 6) * 8); },
+    crust(t) { const off = (t * 22) % 60; const cols = ["#8a7158", "#a08566", "#6f5a46", "#b39573", "#7d6650", "#94785c"];
+      for (let y = -60; y < H + 60; y += 30) { ctx.fillStyle = cols[Math.abs(Math.floor((y - off) / 30)) % cols.length]; ctx.beginPath(); ctx.moveTo(0, y - off); for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, y - off + Math.sin(x * .02 + y) * 5); ctx.lineTo(W + 20, y - off + 34); ctx.lineTo(0, y - off + 34); ctx.fill(); }
+      for (let k = 0; k < 12; k++) { const y = ((k * 53 - t * 22) % (H + 40)); circ((k * 97) % W, y < -20 ? y + H + 40 : y, 3 + k % 4, "rgba(60,45,30,.6)"); } },
+    mantle(t) { sky("#5a1206", "#a8320c");
+      for (let k = 0; k < 4; k++) { const cx = W * (.15 + k * .25), r = W * .12; ctx.strokeStyle = "rgba(255,170,60,.25)"; ctx.lineWidth = 18; ctx.beginPath(); ctx.ellipse(cx, H * .5, r, H * .35, 0, t * .2 * (k % 2 ? 1 : -1), t * .2 * (k % 2 ? 1 : -1) + 4.5); ctx.stroke(); }
+      rise(t, 8, "rgba(255,200,120,.35)"); },
+    core(t) { sky("#7a2a04", "#f0a030"); const cx = W / 2, cy = H / 2; glow(cx, cy, H * .9, "rgba(255,240,180,.7)");
+      for (let k = 0; k < 6; k++) { ctx.strokeStyle = `rgba(255,${200 - k * 15},80,.3)`; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(cx, cy, 40 + k * 28, t * .3 + k, t * .3 + k + 3.6); ctx.stroke(); }
+      circ(cx, cy, 30, "#fff3c4"); },
+    sunlit(t) { sky("#2a9ad8", "#0b3f7a");
+      ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.moveTo(0, 0); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, 12 + Math.sin(x * .03 + t * 1.5) * 6); ctx.lineTo(W, 0); ctx.fill();
+      for (let k = 0; k < 6; k++) { const x = W * (k / 6) + Math.sin(t * .3 + k) * 30; ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 40, 0); ctx.lineTo(x + 120, H); ctx.lineTo(x + 60, H); ctx.fill(); }
+      rise(t, 15, "rgba(255,255,255,.35)");
+      ctx.fillStyle = "#c9a36a"; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 20) ctx.lineTo(x, H - 14 - Math.sin(x * .05) * 6); ctx.lineTo(W, H); ctx.fill();
+      for (let x = 30; x < W; x += 90) { ctx.strokeStyle = "#e0607a"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, H - 14); ctx.quadraticCurveTo(x + Math.sin(t + x) * 10, H - 40, x + 6, H - 60); ctx.stroke(); } },
+    twilight(t) { sky("#0a3466", "#030f2a"); parts.forEach(p => { const x = (p.x + Math.sin(t * .3 + p.p) * 20), y = (p.y + Math.cos(t * .2 + p.p) * 10); const a = .3 + .7 * Math.abs(Math.sin(t * 1.3 + p.p)); circ(x, y, 1.5 + p.r * 2, `rgba(${p.s > .7 ? "120,255,220" : "120,190,255"},${a})`); }); },
+    midnight(t) { sky("#020814", "#000"); snow(t, 6, "rgba(220,230,255,.35)");
+      const fx = W * .3 + Math.sin(t * .2) * 60, fy = H * .5 + Math.cos(t * .3) * 20; glow(fx, fy, 40, "rgba(150,255,230,.6)"); circ(fx, fy, 4, "#bfffee");
+      glow(W * .75, H * .3 + Math.sin(t) * 10, 30, `rgba(80,120,255,${.3 + .3 * Math.sin(t * 2)})`); },
+    vents(t) { sky("#04142c", "#000"); ctx.fillStyle = "#2a2522"; ctx.fillRect(0, H * .82, W, H);
+      ctx.fillStyle = "#3a322c"; ctx.beginPath(); ctx.moveTo(W * .44, H * .82); ctx.lineTo(W * .47, H * .4); ctx.lineTo(W * .53, H * .4); ctx.lineTo(W * .56, H * .82); ctx.fill();
+      for (let k = 0; k < 14; k++) { const ph = ((t * .15 + k / 14) % 1); circ(W * .5 + Math.sin(k * 3 + t) * ph * 50, H * .4 - ph * H * .45, 10 + ph * 30, `rgba(15,15,18,${.8 * (1 - ph)})`); }
+      rise(t, 20, "rgba(200,230,255,.25)");
+      for (let k = 0; k < 6; k++) { const x = W * .62 + k * 12; ctx.strokeStyle = "#eee"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, H * .82); ctx.lineTo(x + Math.sin(t + k) * 3, H * .7 - k % 2 * 8); ctx.stroke(); circ(x + Math.sin(t + k) * 3, H * .7 - k % 2 * 8, 4, "#e23"); } },
+    abyss(t) { sky("#010916", "#000"); snow(t, 5, "rgba(230,230,255,.4)"); ctx.fillStyle = "#3a3229"; ctx.beginPath(); ctx.moveTo(0, H * .8); for (let x = 0; x <= W; x += 30) ctx.lineTo(x, H * .8 + Math.sin(x * .01) * 6); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      for (let k = 0; k < 7; k++) circ((k * 131) % W, H * .86 + (k % 3) * 8, 6, "#15120f"); glow(W / 2, H * .2, W * .45, "rgba(255,250,220,.12)"); },
+    trench(t) { sky("#000", "#000"); const sx = W / 2 + Math.sin(t * .25) * W * .15;
+      ctx.fillStyle = "rgba(255,250,220,.12)"; ctx.beginPath(); ctx.moveTo(W / 2 - 20, 0); ctx.lineTo(W / 2 + 20, 0); ctx.lineTo(sx + 160, H); ctx.lineTo(sx - 160, H); ctx.fill();
+      snow(t, 4, "rgba(230,230,255,.5)"); ctx.fillStyle = "#2c2620"; ctx.fillRect(0, H * .88, W, H); for (let k = 0; k < 5; k++) circ(sx - 60 + k * 30 + Math.sin(t * 2 + k) * 4, H * .87, 3, "rgba(255,220,200,.8)"); }
+  };
+  function frame(now) {
+    if (dead) return;
+    const t = (now - t0) / 1000;
+    ctx.clearRect(0, 0, W, H); (D[id] || D.space)(motion.on ? t : 4);
+    if (motion.on) raf = requestAnimationFrame(frame);
+  }
+  const ro = new ResizeObserver(() => { size(); if (!motion.on) frame(performance.now()); }); ro.observe(canvas);
+  size(); raf = requestAnimationFrame(frame);
+  return { stop() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); }, restart() { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } };
+}
+
+// ---------- TAKE FIVE: MR. PAUL'S ROLLER COASTER (first-person ride, drawn live) ----------
+// Track: station, lift hill, drop, loop, airtime hills, a banked turn, brakes, back to the station.
+const TRACK = (() => {
+  const seg = []; let s = 0;
+  const add = (len, h0, h1, kind, ease = true) => { seg.push({ s0: s, s1: s + len, h0, h1, kind, ease }); s += len; };
+  add(25, 2, 2, "station"); add(130, 2, 62, "lift", false); add(12, 62, 62, "crest"); add(85, 62, 4, "drop");
+  add(30, 4, 4, "flat"); add(70, 4, 4, "loop"); add(20, 4, 4, "flat"); add(60, 4, 30, "hill"); add(55, 30, 6, "hill");
+  add(110, 6, 6, "turn"); add(45, 6, 20, "hill"); add(40, 20, 4, "hill"); add(60, 4, 2, "brake"); add(30, 2, 2, "station");
+  return { seg, len: s };
+})();
+function trackAt(s) {
+  s = Math.max(0, Math.min(TRACK.len - .01, s));
+  const g = TRACK.seg.find(x => s >= x.s0 && s < x.s1) || TRACK.seg[TRACK.seg.length - 1];
+  const u = (s - g.s0) / (g.s1 - g.s0), e = g.ease ? (1 - Math.cos(u * Math.PI)) / 2 : u;
+  let h = g.h0 + (g.h1 - g.h0) * e; if (g.kind === "loop") h += (1 - Math.cos(u * Math.PI * 2)) * 12;   // the loop is about 80 feet tall
+  return { h, g, u };
+}
+function latAt(s) { const g = TRACK.seg.find(x => x.kind === "turn"); if (s < g.s0) return 0; const u = Math.min(1, (s - g.s0) / (g.s1 - g.s0)); return Math.sin(u * Math.PI) * 26; }
+
+function takeFive() {
+  hush(); const wasPaused = state.paused; state.paused = false;
+  const ov = el("div", { class: "coaster" });
+  const cv = el("canvas", {});
+  const hud = el("div", { class: "chud" });
+  const say = el("div", { class: "csay" }, "🎢 Mr. Paul's Roller Coaster: buckle up!");
+  const exitB = el("button", { type: "button", class: "cexit" }, "✖ Exit Ride");
+  const muteB = el("button", { type: "button", class: "cmute" }, "🔊 Sound on");
+  ov.append(cv, hud, say, el("div", { class: "cbtns" }, muteB, exitB));
+  document.body.append(ov); document.body.style.overflow = "hidden";
+  const ctx = cv.getContext("2d"); let W, H;
+  const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+  fit(); addEventListener("resize", fit);
+  // sound: lift-hill clicks and a whoosh that follows your speed
+  let ac = null, noise = null, ng = null, mute = false;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), dd = buf.getChannelData(0); for (let i = 0; i < dd.length; i++) dd[i] = Math.random() * 2 - 1;
+    noise = ac.createBufferSource(); noise.buffer = buf; noise.loop = true; const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 700;
+    ng = ac.createGain(); ng.gain.value = 0; noise.connect(f); f.connect(ng); ng.connect(ac.destination); noise.start(); } catch (e) {}
+  const click = () => { if (!ac || mute) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = 900; g.gain.setValueAtTime(.05, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + .04); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .05); };
+  muteB.onclick = () => { mute = !mute; muteB.textContent = mute ? "🔇 Sound off" : "🔊 Sound on"; if (mute) hush(); };
+  const kid = state.level === "kid";
+  const LINES = {
+    lift: kid ? "Click, click, click! The chain is pulling us up the big hill. Look how high we're getting!" : "Here we go up the lift hill. A chain pulls us up, and every foot of height is energy stored up for the ride.",
+    crest: kid ? "Look at that view! Hold on tight... here we go!" : "We're at the top, about 200 feet up. All that stored energy is about to turn into speed. Hold on!",
+    drop: kid ? "Wheeee! Gravity is doing all the work!" : "Whoosh! Gravity is doing all the work now.",
+    loop: kid ? "Upside down! Your seat is pushing up on you so you stay in!" : "Upside down! You feel pressed into your seat because the track keeps pushing you into the curve.",
+    hill: kid ? "Feel your tummy float? That's called airtime!" : "Feel that floaty feeling over the hill? Riders call it airtime.",
+    turn: kid ? "Lean into the turn!" : "Banking into the turn. The tilt helps push you around the curve.",
+    brake: kid ? "Slowing down... what a ride!" : "Brakes on. Welcome back to the station!",
+    done: kid ? "That was awesome! Tap Back to My Trip whenever you're ready." : "Thanks for riding. Tap Back to My Trip whenever you're ready, or ride again."
+  };
+  let s = 0, v = 3, last = performance.now(), raf = 0, saidKind = "", clickT = 0, done = false, top = 62;
+  const speakLine = k => { if (saidKind === k) return; saidKind = k; say.textContent = "🎙️ " + LINES[k]; if (!mute && state.voice !== "off") speak(LINES[k]); };
+  function finish() {
+    done = true; speakLine("done");
+    const again = el("button", { type: "button", class: "cagain" }, "🔁 Ride Again");
+    again.onclick = () => { again.remove(); back.remove(); s = 0; v = 3; saidKind = ""; done = false; last = performance.now(); raf = requestAnimationFrame(step); };
+    const back = el("button", { type: "button", class: "cagain main" }, "⬅ Back to My Trip"); back.onclick = close;
+    ov.querySelector(".cbtns").prepend(again, back);
+  }
+  function close() { cancelAnimationFrame(raf); hush(); try { ac && ac.close(); } catch (e) {} removeEventListener("resize", fit); ov.remove(); document.body.style.overflow = ""; state.paused = wasPaused; }
+  exitB.onclick = close;
+  function project(d, rel, latRel, pitch) { // world (forward d, up rel, right latRel) -> screen
+    const z = d * Math.cos(pitch) + rel * Math.sin(pitch), y = rel * Math.cos(pitch) - d * Math.sin(pitch);
+    if (z < .5) return null; const f = Math.min(W, H) * .9;
+    return { x: W / 2 + latRel * f / z, y: H * .55 - (y - 1.6) * f / z, k: f / z };
+  }
+  function draw() {
+    const here = trackAt(s), g = here.g, ahead = trackAt(s + 2).h, slope = Math.atan2(ahead - here.h, 2);
+    let pitch = slope, roll = 0;
+    if (g.kind === "loop") pitch = here.u * Math.PI * 2;
+    if (g.kind === "turn") roll = Math.sin(here.u * Math.PI) * .45;
+    ctx.save(); ctx.translate(W / 2, H * .55); ctx.rotate(roll); ctx.translate(-W / 2, -H * .55);
+    // sky and ground split at the horizon (it sweeps all the way around in the loop)
+    const f = Math.min(W, H) * .9, inverted = Math.cos(pitch) < 0;
+    let hy = H * .55 + Math.tan(pitch) * f; if (!isFinite(hy)) hy = pitch % Math.PI < 2 ? H * 3 : -H * 3;
+    const skyG = ctx.createLinearGradient(0, -H, 0, H * 2); skyG.addColorStop(0, "#1a5fb4"); skyG.addColorStop(.5, "#8fc8f5"); skyG.addColorStop(1, "#cfe8ff");
+    ctx.fillStyle = skyG; ctx.fillRect(-W, -H, W * 3, H * 3);
+    ctx.fillStyle = "#3f8a3a";
+    if (!inverted) ctx.fillRect(-W, hy, W * 3, H * 3); else ctx.fillRect(-W, -H * 2, W * 3, hy + H * 2);
+    if (g.kind !== "loop") { // distant hills on the horizon
+      ctx.fillStyle = "#5f7f9a"; ctx.beginPath(); ctx.moveTo(-W, hy); for (let x = -W; x <= W * 2; x += 40) ctx.lineTo(x, hy - 20 - Math.abs(Math.sin((x + s * 2) * .01)) * 40); ctx.lineTo(W * 2, hy); ctx.fill();
+      // trees beside the track
+      for (let k = Math.ceil(s / 14) * 14; k < s + 160; k += 14) { const d = k - s; if (d < 2) continue;
+        [-1, 1].forEach(side => { const gp = project(d, -here.h, side * 9 + latAt(k) - latAt(s), pitch); if (!gp) return; const th = 7 * gp.k;
+          ctx.fillStyle = "#2d6a2e"; ctx.beginPath(); ctx.moveTo(gp.x, gp.y - th); ctx.lineTo(gp.x - th * .35, gp.y); ctx.lineTo(gp.x + th * .35, gp.y); ctx.fill(); }); }
+    }
+    // the track: two rails and the ties, curving ahead of you
+    const L = [], R = []; let minY = Infinity;
+    for (let d = 1.5; d < (g.kind === "loop" ? 20 : 120); d *= 1.08) {
+      let rel = trackAt(s + d).h - here.h, lat = latAt(s + d) - latAt(s);
+      if (g.kind === "loop") { const a = (s + d - g.s0) / (g.s1 - g.s0) * Math.PI * 2 - here.u * Math.PI * 2; rel = Math.sin(a) * 6; lat = 0; }
+      const a = project(d, rel, lat - .8, g.kind === "loop" ? 0 : pitch), b = project(d, rel, lat + .8, g.kind === "loop" ? 0 : pitch);
+      if (!a || !b) continue;
+      const my = Math.min(a.y, b.y); if (L.length && g.kind !== "loop" && my > minY + 1) continue;   // hidden behind the hilltop
+      minY = Math.min(minY, my); L.push(a); R.push(b);
+      if (Math.floor((s + d) / 2) !== Math.floor((s + d / 1.08) / 2)) { ctx.strokeStyle = "rgba(90,60,40,.9)"; ctx.lineWidth = Math.max(1, a.k * .25); ctx.beginPath(); ctx.moveTo(a.x - a.k * .3, a.y); ctx.lineTo(b.x + b.k * .3, b.y); ctx.stroke(); }
+    }
+    [L, R].forEach(P => { ctx.strokeStyle = "#e23b3b"; ctx.lineCap = "round"; for (let i = 1; i < P.length; i++) { ctx.lineWidth = Math.max(1.5, P[i].k * .18); ctx.beginPath(); ctx.moveTo(P[i - 1].x, P[i - 1].y); ctx.lineTo(P[i].x, P[i].y); ctx.stroke(); } });
+    ctx.restore();
+    // the front of your car
+    ctx.fillStyle = "#c62828"; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W * .12, H * .86); ctx.lineTo(W * .88, H * .86); ctx.lineTo(W, H); ctx.fill();
+    ctx.fillStyle = "#ffd23d"; ctx.fillRect(W * .3, H * .84, W * .4, 10);
+    // speed lines when it's fast
+    if (v > 18) { ctx.strokeStyle = "rgba(255,255,255,.25)"; for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283 + s; ctx.beginPath(); ctx.moveTo(W / 2 + Math.cos(a) * W * .3, H * .5 + Math.sin(a) * H * .3); ctx.lineTo(W / 2 + Math.cos(a) * W * .6, H * .5 + Math.sin(a) * H * .6); ctx.stroke(); } }
+    hud.innerHTML = `<b>${Math.round(v * 2.237)}</b> mph &nbsp;·&nbsp; <b>${Math.round(here.h * 3.281)}</b> ft high`;
+  }
+  function step(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!state.paused) {
+      const here = trackAt(s), k = here.g.kind;
+      if (k === "station") v = s < 20 ? 3 : Math.max(.5, v - 6 * dt);
+      else if (k === "lift") { v = 6; clickT += dt; if (clickT > .18) { clickT = 0; click(); } speakLine("lift"); }
+      else if (k === "crest") { v = 3; speakLine("crest"); }
+      else if (k === "brake") { v = Math.max(3, v - 14 * dt); speakLine("brake"); }
+      else { v = Math.max(5, Math.sqrt(Math.max(0, 2 * 9.8 * (top - here.h))) * .94); speakLine(k === "flat" ? (s < 270 ? "drop" : "loop") : k); }
+      if (k === "drop") speakLine("drop");
+      s += v * dt;
+      if (ng && !mute) ng.gain.value = Math.min(.25, Math.max(0, (v - 6) / 120)); else if (ng) ng.gain.value = 0;
+      if (s >= TRACK.len - 1 && !done) { draw(); return finish(); }
+    }
+    draw(); raf = requestAnimationFrame(step);
+  }
+  raf = requestAnimationFrame(step);
+}
+
+// ---------- THE APP ----------
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const k in attrs) { if (attrs[k] == null) continue; if (k === "class") e.className = attrs[k]; else if (k.startsWith("on")) e[k] = attrs[k]; else if (k === "html") e.innerHTML = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  kids.flat(Infinity).forEach(c => c != null && e.append(c.nodeType ? c : document.createTextNode(c)));
+  return e;
+};
+const state = { level: "adult", dir: "down", path: "land", voice: "man", auto: false, idx: 0, paused: false, stops: [], chats: {}, pool: {}, seenAI: {}, zoom: 0 };
+const app = () => $("#app");
+
+// ----- photos -----
+const imgCache = new Map();
+function getImage(q) {
+  if (!imgCache.has(q)) imgCache.set(q, fetch("/api/images?q=" + encodeURIComponent(q)).then(r => r.ok ? r.json() : null).then(j => j && j.image).catch(() => null));
+  return imgCache.get(q);
+}
+function buildBanner() {
+  const b = $("#banner"); b.innerHTML = "";
+  BANNER.forEach(([q, cap]) => {
+    const img = el("img", { alt: "" });
+    const fig = el("figure", {}, img, el("figcaption", {}, cap));
+    b.append(fig);
+    getImage(q).then(im => { if (im && im.src) { img.onload = () => img.classList.add("on"); img.src = im.src; } });
+  });
+}
+
+// ----- voice: Mr. Paul's recorded voice, or the device's voice as a backup -----
+const tts = { id: 0, cloudOff: false, cache: new Map() };
+const player = new Audio();
+function chunks(text) {
+  const parts = (String(text || "").match(/[^.!?]+[.!?]+["')\]]*|\S[^.!?]*$/g) || []).map(x => x.trim()).filter(Boolean);
+  const out = []; let cur = "";
+  parts.forEach(p => { const lim = out.length ? 420 : 90; if (cur && (cur + " " + p).length > lim) { out.push(cur); cur = p; } else cur = cur ? cur + " " + p : p; });
+  if (cur) out.push(cur);
+  return out;
+}
+function fetchVoice(text) {
+  if (tts.cloudOff) return Promise.resolve(null);
+  const key = state.voice + "|" + state.level + "|" + text;
+  if (tts.cache.has(key)) return tts.cache.get(key);
+  const p = fetch("/api/speak", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, voice: state.voice, level: state.level === "kid" ? "kid" : "adult" }) })
+    .then(r => { if (r.status === 501) { tts.cloudOff = true; return null; } return r.ok ? r.json() : null; })
+    .then(j => j && j.audio ? URL.createObjectURL(new Blob([Uint8Array.from(atob(j.audio), c => c.charCodeAt(0))], { type: "audio/mpeg" })) : null)
+    .catch(() => null);
+  tts.cache.set(key, p); p.then(u => { if (!u) tts.cache.delete(key); });
+  return p;
+}
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const vs = speechSynthesis.getVoices().filter(v => /^en(-|_)(US|GB)/i.test(v.lang));
+  const fem = /female|woman|samantha|aria|jenny|zira|karen|moira|tessa|allison|ava|serena|libby|sonia|emma/i, mal = /male|guy|david|mark|daniel|alex|fred|aaron|ryan|george|davis|christopher|eric/i;
+  const want = state.voice === "woman" ? v => fem.test(v.name) : v => mal.test(v.name) && !/female/i.test(v.name);
+  return vs.find(v => want(v) && /natural|neural|online|google/i.test(v.name)) || vs.find(want) || vs[0] || null;
+}
+function deviceSpeak(parts, id, done) {
+  if (!("speechSynthesis" in window)) return done && done();
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const all = parts.join(" ").match(/[^.!?]+[.!?]+|\S[^.!?]*$/g) || []; let i = 0;
+  const next = () => {
+    if (tts.id !== id) return;
+    if (i >= all.length) { tts.id = 0; return done && done(); }
+    const u = new SpeechSynthesisUtterance(all[i++].trim()); const v = pickVoice(); if (v) u.voice = v;
+    u.rate = state.level === "kid" ? .98 : 1.02; u.onend = next; u.onerror = next; speechSynthesis.speak(u);
+    if (state.paused) try { speechSynthesis.pause(); } catch (e) {}
+  };
+  next();
+}
+function speak(text, done) {
+  hush();
+  if (state.voice === "off" || !text) return done && done();
+  const id = tts.id = Math.random(), cs = chunks(text), ps = cs.map(fetchVoice); let i = 0;
+  const next = async () => {
+    if (tts.id !== id) return;
+    if (i >= cs.length) { tts.id = 0; return done && done(); }
+    const url = await ps[i]; if (tts.id !== id) return;
+    if (!url) return deviceSpeak(cs.slice(i), id, done);
+    i++; player.onended = next; player.src = url;
+    if (state.paused) return;
+    const pr = player.play(); if (pr) pr.catch(() => { if (tts.id === id) deviceSpeak(cs.slice(i - 1), id, done); });
+  };
+  next();
+}
+function hush() { tts.id = 0; clearTimeout(state.autoT); try { player.onended = null; player.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
+function toast(t) { const d = el("div", { class: "toast" }, t); document.body.append(d); setTimeout(() => d.remove(), 2200); }
+
+// ----- home -----
+function opt(group, val, em, title, sub) {
+  return el("button", { type: "button", class: "opt" + (state[group] === val ? " on" : ""), onclick: () => { state[group] = val; home(); } },
+    el("span", { class: "em" }, em), title, sub ? el("small", {}, sub) : null);
+}
+function home() {
+  stopScene(); document.body.style.background = ""; hush(); state.paused = false; window.scrollTo(0, 0);
+  const a = app(); a.innerHTML = "";
+  a.append(
+    el("div", { class: "hero" },
+      el("span", { class: "pill" }, "LEARN...WOW!"),
+      el("h1", { html: 'Up to Down to <span class="a">Way</span> <span class="b">Down</span>' }),
+      el("p", { class: "tag" }, "Ride from deep space past the Moon, the space station and the weather, then plunge through the land to Earth's core or through the sea to the deepest spot on the planet. Or start at the bottom and rise all the way up.")),
+    el("div", { class: "pick" },
+      el("div", { class: "q" }, "Who are you?"),
+      el("div", { class: "opts" }, opt("level", "adult", "🧑", "Grown-up", "More detail, real numbers"), opt("level", "kid", "🧒", "Kid", "Simple words, fun comparisons")),
+      el("div", { class: "q" }, "Which way?"),
+      el("div", { class: "opts" }, opt("dir", "down", "⬇️", "Down", "From deep space to way down"), opt("dir", "up", "⬆️", "Up", "From way down to deep space")),
+      el("div", { class: "q" }, "Which path?"),
+      el("div", { class: "opts" }, opt("path", "land", "🏔️", "Land", "Mountains, volcanoes, caves, to the core"), opt("path", "sea", "🌊", "Sea", "Sunlit, twilight, midnight, to the trench")),
+      el("div", { class: "q" }, "Mr. Paul's voice"),
+      el("div", { class: "opts three" }, opt("voice", "man", "🎙️", "Man"), opt("voice", "woman", "🎙️", "Woman"), opt("voice", "off", "🔇", "Silent")),
+      el("label", { class: "chk" }, (() => { const c = el("input", { type: "checkbox" }); c.checked = state.auto; c.onchange = () => state.auto = c.checked; return c; })(), "Auto Play: move to the next stop when each one finishes"),
+      el("label", { class: "chk" }, (() => { const c = el("input", { type: "checkbox" }); c.checked = motion.on; c.onchange = () => { motion.on = c.checked; document.body.classList.toggle("nomotion", !motion.on); }; return c; })(), "Moving scenes (turn off if motion bothers you)"),
+      el("button", { type: "button", class: "go", onclick: startTrip }, "🚀 Start the Trip")),
+    footerEl());
+}
+function footerEl() { return el("footer", {}, el("b", {}, "Wow...Who Knew?"), " · NuSparkLearnWow.com · Photos credited on each stop"); }
+
+// ----- the trip -----
+function startTrip() {
+  const down = TOP.concat(state.path === "sea" ? SEA : LAND);
+  state.stops = state.dir === "up" ? down.slice().reverse() : down;
+  state.idx = 0; state.chats = {}; state.paused = false; state.pool = {}; state.invited = false;
+  showStop();
+}
+function controls() {
+  return el("div", { class: "ctrl" },
+    el("button", { type: "button", onclick: () => { hush(); state.auto = false; toast("Stopped"); showStop(true); } }, "⏹ Stop"),
+    el("button", { type: "button", class: state.paused ? "on" : "", onclick: togglePause }, state.paused ? "▶ Resume" : "⏸ Pause"),
+    el("button", { type: "button", onclick: () => { hush(); startTrip(); } }, "🔄 Restart"),
+    el("button", { type: "button", onclick: () => { hush(); document.querySelectorAll(".extra-box").forEach(b => b.remove()); const fc = $("#fcard"); if (fc) fc.classList.remove("on"); zoom(state.stops[state.idx], 0, true); toast("Closed"); } }, "✖ Close"),
+    el("button", { type: "button", onclick: takeFive }, "🎢 Take Five"),
+    el("button", { type: "button", onclick: home }, "🏠 Back to Start"));
+}
+function togglePause() {
+  state.paused = !state.paused;
+  if (state.paused) { clearTimeout(state.autoT); try { player.pause(); } catch (e) {} try { speechSynthesis.pause(); } catch (e) {} }
+  else { try { if (player.src && player.paused && !player.ended && tts.id) player.play(); } catch (e) {} try { speechSynthesis.resume(); } catch (e) {} if (!tts.id && state.auto) queueAuto(); }
+  const b = document.querySelector(".ctrl button:nth-child(2)"); if (b) { b.textContent = state.paused ? "▶ Resume" : "⏸ Pause"; b.className = state.paused ? "on" : ""; }
+}
+function queueAuto() { clearTimeout(state.autoT); if (state.auto && !state.paused) state.autoT = setTimeout(() => go(1), 2500); }
+function go(d) {
+  hush();
+  const n = state.idx + d;
+  if (n >= state.stops.length) return report();
+  if (n < 0) return;
+  state.idx = n; showStop();
+}
+function txt(s) { return state.level === "kid" ? s.kid : s.adult; }
+function where(s) { return s.meter + " " + s.sub; }
+
+let curScene = null;
+function stopScene() { if (curScene) { curScene.stop(); curScene = null; } clearTimeout(state.hintT); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function showStop(silent) {
+  stopScene(); window.scrollTo(0, 0);
+  const s = state.stops[state.idx], n = state.stops.length;
+  document.body.style.background = SHADE[s.id] || "";
+  state.zoom = 0;
+  if (!state.pool[s.id]) state.pool[s.id] = shuffle(FIND[s.id]);
+  const a = app(); a.innerHTML = "";
+  const gauge = el("div", { class: "gauge" }, el("div", { class: "ttl" }, state.dir === "down" ? "⬇ Going down" : "⬆ Going up"),
+    el("ol", {}, state.stops.map((x, i) => el("li", { class: i < state.idx ? "done" : i === state.idx ? "now" : "", onclick: () => { hush(); state.idx = i; showStop(); } }, x.emoji + " " + x.name.split(":")[0]))));
+  const mbar = el("div", { class: "mbar" }, state.stops.map((x, i) => el("i", { class: i < state.idx ? "done" : i === state.idx ? "now" : "" })));
+  const photo = el("div", { class: "photo" }, el("div", { class: "em" }, s.emoji));
+  const credit = el("div", { class: "credit" }, "Finding a photo…");
+  getImage(s.img).then(im => {
+    if (!im || !im.src) { photo.remove(); credit.remove(); return; }
+    const img = el("img", { alt: s.name, src: im.src }); img.onerror = () => { photo.remove(); credit.remove(); };
+    photo.innerHTML = ""; photo.append(img);
+    credit.innerHTML = ""; credit.append("Photo: ", im.link ? el("a", { href: im.link, target: "_blank", rel: "noopener" }, im.credit) : im.credit, im.license ? " (" + im.license + ")" : "");
+  });
+  const terms = s.terms[state.level === "kid" ? "kid" : "adult"];
+  const card = el("div", { class: "card" },
+    el("div", { class: "stophead" },
+      el("div", { class: "stepno" }, `Stop ${state.idx + 1} of ${n} · ${state.path === "sea" ? "Sea path" : "Land path"}`),
+      el("h2", {}, s.emoji + " " + s.name),
+      el("div", { class: "meter" }, el("b", {}, s.meter), el("span", {}, s.sub))),
+    voiceBar(s),
+    takeFiveInvite(s),
+    windowEl(s),
+    el("div", { class: "body" },
+      el("p", { class: "lead" }, txt(s)),
+      el("div", { class: "box photobox" }, el("h3", {}, "📷 The Real Thing"), photo, credit),
+      el("div", { class: "box diagram" }, el("h3", {}, "📐 The Diagram"), el("div", { html: DIAG[s.id]() }), el("div", { class: "ex" }, el("b", {}, "Diagram Explained: "), s.diag)),
+      el("div", { class: "box terms" }, el("h3", {}, "🔑 Key Terms"), el("dl", {}, terms.map(([t, d]) => [el("dt", {}, t), el("dd", {}, d)]))),
+      el("div", { class: "box wow" }, el("h3", {}, "✨ Wow...Who Knew?"), el("p", {}, s.wow)),
+      el("div", { class: "tools" },
+        el("button", { type: "button", onclick: e => dig(s, e.currentTarget) }, "🔎 Dig Deeper"),
+        el("button", { type: "button", onclick: () => askBox(s) }, "❓ Got a Question?")),
+      el("div", { id: "extras" }),
+      el("div", { class: "nav" },
+        el("button", { type: "button", class: "prev", onclick: () => go(-1) }, "◀ Back"),
+        el("button", { type: "button", class: "next", onclick: () => go(1) }, state.idx === n - 1 ? "🏁 Finish: Trip Report" : (state.dir === "down" ? "Next Stop ⬇" : "Next Stop ⬆")))));
+  if (state.idx === 0) card.querySelector(".prev").disabled = true;
+  a.append(controls(), mbar, el("div", { class: "trip" }, gauge, card), footerEl());
+  curScene = makeScene($("#scv"), s.id);
+  nextScene(s, true);
+  if (!silent) speak(`${s.name}. ${s.meter} ${s.sub}. ${txt(s)}`, queueAuto);
+}
+
+// ----- the window: moving scene + 4 things to discover -----
+function windowEl(s) {
+  const [kind, label] = WINDOW[s.id];
+  return el("div", { class: "winwrap" },
+    el("div", { class: "win win-" + kind, id: "win" },
+      el("div", { class: "zoomer", id: "zoomer" }, el("canvas", { id: "scv" }), el("div", { class: "finds", id: "finds" })),
+      el("div", { class: "wlabel" }, label),
+      el("div", { class: "wcount", id: "wcount" }, ""),
+      el("div", { class: "zcap", id: "zcap" }),
+      el("div", { class: "bubble", id: "bubble" }),
+      el("div", { class: "fcard", id: "fcard" })),
+    el("div", { class: "wtools" },
+      el("button", { type: "button", onclick: () => nextScene(s) }, "🔄 Next Scene"),
+      el("button", { type: "button", onclick: () => aiScene(s) }, "🎁 Surprise Me"),
+      el("button", { type: "button", onclick: () => zoom(s, 1) }, "🔍 Zoom In"),
+      el("button", { type: "button", onclick: () => zoom(s, 0) }, "↩ Back to Normal"),
+      el("button", { type: "button", id: "mot", onclick: toggleMotion }, motion.on ? "🎞 Motion: On" : "🎞 Motion: Off")),
+    el("div", { class: "topic" },
+      el("label", { for: "topicIn" }, "🧭 Explore your own topic at this stop:"),
+      el("div", { class: "row" }, el("input", { id: "topicIn", type: "text", maxlength: "80" }),
+        el("button", { type: "button", class: "send", onclick: () => { const v = $("#topicIn").value.trim(); if (v) aiScene(s, v); } }, "Build My Scene")),
+      el("p", { class: "ex" }, "For example: " + ({ space: "black holes", solar: "Saturn's moons", moon: "the Apollo landings", iss: "life on the space station", edge: "auroras", weather: "hurricanes", mountain: "glaciers", volcano: "Yellowstone", cave: "bats", crust: "earthquakes", mantle: "diamonds", core: "Earth's magnetic field", sunlit: "coral reefs", twilight: "glowing animals", midnight: "giant squid", vents: "tube worms", abyss: "deep-sea robots", trench: "the deepest dives" }[s.id]) + ". Mr. Paul builds a new scene in about a minute.")));
+}
+function nextScene(s, first) {
+  const pool = state.pool[s.id];
+  if (!pool.length) return aiScene(s);
+  const items = pool.splice(0, 4);
+  if (items.length < 4 && !first) { state.pool[s.id] = []; }
+  fillScene(s, items);
+  if (!first) say(state.level === "kid" ? "New scene! Find all 4." : "New scene. Four new things to find.");
+}
+const SLOTS = [[16, 26], [70, 20], [30, 64], [76, 62]];
+function fillScene(s, items) {
+  clearTimeout(state.hintT); zoom(s, 0, true);
+  state.scene = { items, found: new Set() };
+  const box = $("#finds"); if (!box) return; box.innerHTML = ""; $("#fcard").classList.remove("on");
+  shuffle(SLOTS).forEach((p, i) => { const it = items[i]; if (!it) return;
+    const b = el("button", { type: "button", class: "find", title: it[1], style: `left:${p[0] + rnd(-6, 6)}%;top:${p[1] + rnd(-6, 6)}%;animation-delay:${-rnd(0, 6)}s` }, it[0]);
+    b.onclick = () => openFind(s, i, b); box.append(b); });
+  count(); armHint(s);
+}
+function count() { const sc = state.scene, c = $("#wcount"); if (c) c.textContent = `🔎 Found ${sc.found.size} of ${sc.items.length}`; }
+function openFind(s, i, btn) {
+  const it = state.scene.items[i]; state.scene.found.add(i); btn.classList.add("got"); btn.classList.remove("pulse"); $("#bubble").classList.remove("on");
+  const fc = $("#fcard"); fc.innerHTML = "";
+  fc.append(el("div", { class: "fe" }, it[0]), el("div", {}, el("b", {}, it[1]), el("p", {}, it[2]),
+    el("div", { class: "fb" }, el("button", { type: "button", onclick: () => speak(it[1] + ". " + it[2]) }, "🔊 Read it"), el("button", { type: "button", onclick: () => { fc.classList.remove("on"); armHint(s); } }, "✖ Close"))));
+  fc.classList.add("on"); count();
+  if (state.voice !== "off") speak(it[1] + ". " + it[2]);
+  if (state.scene.found.size === state.scene.items.length) setTimeout(() => say(state.level === "kid" ? "You found them all! Tap Next Scene for 4 more, or head to the next stop!" : "You found all four! Tap Next Scene for four more, or head to the next stop."), 400);
+  else armHint(s);
+}
+function say(t) { const b = $("#bubble"); if (!b) return; b.textContent = "🎙️ Mr. Paul: " + t; b.classList.add("on"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("on"), 6000); }
+function armHint(s) {
+  clearTimeout(state.hintT);
+  state.hintT = setTimeout(() => {
+    const sc = state.scene; if (!sc || $("#fcard")?.classList.contains("on")) return;
+    const i = sc.items.findIndex((x, k) => !sc.found.has(k)); if (i < 0) return;
+    const btn = document.querySelectorAll("#finds .find")[i]; if (btn) btn.classList.add("pulse");
+    const list = state.level === "kid" ? KIDHINTS : HINTS; const h = list[Math.floor(Math.random() * list.length)].replace("{e}", sc.items[i][0]);
+    say(h); if (state.voice !== "off" && !tts.id) speak(h.replace(sc.items[i][0], sc.items[i][1].replace(/^(A|An|The) /i, "")));
+  }, 10000);
+}
+function zoom(s, inOut, quiet) {
+  state.zoom = inOut ? Math.min(2, state.zoom + 1) : 0;
+  const z = $("#zoomer"), cap = $("#zcap"); if (!z) return;
+  z.style.transform = `scale(${[1, 1.7, 2.6][state.zoom]})`;
+  if (state.zoom) { cap.textContent = `🔍 Zoom ${state.zoom}: ${ZOOM[s.id][state.zoom - 1]}`; cap.classList.add("on"); if (!quiet && state.voice !== "off") speak(ZOOM[s.id][state.zoom - 1]); }
+  else cap.classList.remove("on");
+}
+function toggleMotion() {
+  motion.on = !motion.on; document.body.classList.toggle("nomotion", !motion.on);
+  const b = $("#mot"); if (b) b.textContent = motion.on ? "🎞 Motion: On" : "🎞 Motion: Off";
+  if (curScene) curScene.restart();
+}
+async function aiScene(s, topic) {
+  const box = $("#finds"); if (!box) return; clearTimeout(state.hintT);
+  box.innerHTML = ""; $("#fcard").classList.remove("on");
+  const wait = el("div", { class: "wwait" }, el("span", { class: "spin" }), topic ? `Mr. Paul is building your "${topic}" scene… about a minute` : "Mr. Paul is finding brand-new surprises…");
+  box.append(wait); $("#wcount").textContent = "";
+  try {
+    const seen = FIND[s.id].map(x => x[1]).concat((state.seenAI[s.id] || []));
+    const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mode: "scene", level: state.level, stop: s.name, where: where(s), topic: topic || "", avoid: seen.slice(-40) }) });
+    if (r.status === 402) throw new Error("Join LearnWow to keep exploring with Up to Down to Way Down.");
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok || !Array.isArray(j.items) || !j.items.length) throw new Error(j.message || j.error || "Mr. Paul couldn't build that scene. Try again.");
+    state.seenAI[s.id] = (state.seenAI[s.id] || []).concat(j.items.map(x => x[1]));
+    if ($("#finds") === box) { fillScene(s, j.items); say(topic ? `Here's your ${topic} scene. Find all 4!` : "Brand-new surprises! Find all 4."); }
+  } catch (e) { wait.innerHTML = ""; wait.append(e.message); }
+}
+function takeFiveInvite(s) {
+  if (state.path !== "land" || s.id !== "volcano" || state.invited) return null;
+  state.invited = true;
+  const box = el("div", { class: "invite" }, el("span", {}, "🎢 Take Five! Want a quick break on Mr. Paul's Roller Coaster? It's all ups and downs!"),
+    el("button", { type: "button", class: "main", onclick: () => { box.remove(); takeFive(); } }, "Ride It"),
+    el("button", { type: "button", onclick: () => box.remove() }, "Not now"));
+  return box;
+}
+
+function voiceBar(s) {
+  const b = (v, label) => el("button", { type: "button", class: state.voice === v ? "on" : "", onclick: () => { state.voice = v; showStop(v === "off"); } }, label);
+  return el("div", { class: "voicebar" }, "Voice:", b("man", "Man"), b("woman", "Woman"), b("off", "Silent"),
+    el("button", { type: "button", onclick: () => { state.voice === "off" && (state.voice = "man"); speak(`${s.name}. ${txt(s)}`); } }, "🔊 Read it again"));
+}
+
+// ----- Dig Deeper and Got a Question? -----
+async function callAsk(body) {
+  const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ level: state.level }, body)) });
+  if (r.status === 402) throw new Error("Join LearnWow to keep exploring with Up to Down to Way Down.");
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw new Error(j.message || j.error || "Mr. Paul couldn't answer just now. Try again.");
+  return j.text;
+}
+async function dig(s, btn) {
+  const ex = $("#extras"); const old = ex.querySelector(".dig"); if (old) old.remove();
+  const box = el("div", { class: "box extra-box dig" }, el("h3", {}, "🔎 Digging Deeper: " + s.name), el("div", { class: "extra" }, el("span", { class: "spin" }), "Mr. Paul is digging deeper…"));
+  ex.prepend(box); btn.disabled = true;
+  try {
+    const t = await callAsk({ mode: "deeper", stop: s.name, where: where(s), text: txt(s) });
+    box.querySelector(".extra").textContent = t;
+    box.append(el("div", { class: "tools" }, el("button", { type: "button", onclick: () => speak(t) }, "🔊 Read this to me")));
+  } catch (e) { box.querySelector(".extra").textContent = e.message; }
+  btn.disabled = false;
+}
+function askBox(s) {
+  const ex = $("#extras"); if (ex.querySelector(".askbox")) return ex.querySelector("textarea").focus();
+  const hist = state.chats[s.id] = state.chats[s.id] || [];
+  const chat = el("div", { class: "chat" });
+  const ta = el("textarea", { id: "qtext", rows: "3" });
+  const render = () => { chat.innerHTML = ""; hist.forEach(m => chat.append(el("div", { class: "m " + (m.role === "user" ? "u" : "a") }, (m.role === "user" ? "You: " : "Mr. Paul: ") + m.content))); };
+  const send = async () => {
+    const q = ta.value.trim(); if (!q) return;
+    ta.value = ""; hist.push({ role: "user", content: q }); render();
+    const wait = el("div", { class: "m a" }, el("span", { class: "spin" }), "Mr. Paul is thinking…"); chat.append(wait);
+    try { const t = await callAsk({ mode: "ask", stop: s.name, where: where(s), text: txt(s), question: q, history: hist.slice(0, -1) }); hist.push({ role: "assistant", content: t }); render(); speak(t); }
+    catch (e) { wait.textContent = e.message; }
+  };
+  ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
+  const box = el("div", { class: "box extra-box askbox" }, el("h3", {}, "❓ Ask Mr. Paul about " + s.name.split(":")[0]), chat,
+    el("label", { for: "qtext" }, "Type your question:"), ta,
+    el("p", { class: "ex" }, state.level === "kid" ? "For example: Could a person ever go there?" : "For example: How do scientists measure this?"),
+    el("button", { type: "button", class: "send", onclick: send }, "Ask"));
+  ex.append(box); render(); ta.focus();
+}
+
+// ----- the Trip Report -----
+function reportText() {
+  const L = state.stops.map((s, i) => `${i + 1}. ${s.name} (${s.meter} ${s.sub}): ${txt(s)} Wow...Who Knew? ${s.wow}`);
+  return `My Up to Down to Way Down trip (${state.dir === "down" ? "from deep space down" : "from way down up to deep space"}, ${state.path === "sea" ? "Sea path" : "Land path"}) from Learn...Wow! at NuSparkLearnWow.com\n\n` + L.join("\n\n");
+}
+function report() {
+  stopScene(); hush(); window.scrollTo(0, 0);
+  const a = app(); a.innerHTML = "";
+  const ai = `I just took a learning trip called "Up to Down to Way Down" on Learn...Wow! (NuSparkLearnWow.com). Here are my stops. Please give me another look: add the most fascinating extra facts for each stop, explain how scientists discovered or measured them, correct anything that has changed with new discoveries, and suggest 5 great questions I could explore next.\n\n` + reportText();
+  const copy = (t, msg) => navigator.clipboard.writeText(t).then(() => toast(msg)).catch(() => toast("Copy didn't work on this device"));
+  a.append(controls(), el("div", { class: "card report" }, el("div", { class: "body" },
+    el("div", { class: "stepno" }, "🏁 Trip complete"),
+    el("h2", {}, state.dir === "down" ? (state.path === "sea" ? "From Deep Space to the Mariana Trench" : "From Deep Space to the Center of the Earth") : (state.path === "sea" ? "From the Mariana Trench to Deep Space" : "From the Center of the Earth to Deep Space")),
+    el("p", {}, `You traveled through ${state.stops.length} stops. Here's your Trip Report.`),
+    el("ol", {}, state.stops.map(s => el("li", {}, el("b", {}, s.emoji + " " + s.name), ` (${s.meter}). `, s.wow))),
+    el("div", { class: "box" }, el("h3", {}, "🤖 Want another look?"), el("p", {}, "Copy your Trip Report with instructions, then paste it into your favorite AI (ChatGPT, Gemini, Claude and others) for more facts, the latest discoveries and new questions to explore.")),
+    el("div", { class: "btns" },
+      el("button", { type: "button", class: "main", onclick: () => copy(ai, "Copied! Paste it into your favorite AI") }, "📋 Copy for Your Favorite AI"),
+      el("button", { type: "button", onclick: () => copy(reportText(), "Trip Report copied") }, "📄 Copy Trip Report"),
+      el("button", { type: "button", onclick: () => window.print() }, "🖨️ Print"),
+      el("button", { type: "button", onclick: () => { state.dir = state.dir === "down" ? "up" : "down"; startTrip(); } }, state.dir === "down" ? "⬆️ Ride it back up" : "⬇️ Ride it back down"),
+      el("button", { type: "button", onclick: () => { state.path = state.path === "sea" ? "land" : "sea"; startTrip(); } }, state.path === "sea" ? "🏔️ Try the Land path" : "🌊 Try the Sea path")))), footerEl());
+  speak(state.level === "kid" ? "You made it! Great trip, explorer. Want to ride it back the other way, or try the other path?" : "Trip complete. Copy your Trip Report into your favorite AI for another look, or take the trip the other way.");
+}
+
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
+document.body.classList.toggle("nomotion", !motion.on);
+buildBanner();
+home();
+
+</script>
+</body>
+</html>
