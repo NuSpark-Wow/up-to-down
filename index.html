@@ -294,6 +294,8 @@ body.nomotion .find{animation:none}
 .swap button{background:#1a2f5c;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px}
 .swap span{font-size:12.5px;color:var(--dim)}
 .bonus{margin-top:8px;display:inline-block;background:linear-gradient(135deg,#3a1a5c,#123166);border:1px solid var(--gold);color:#ffe3a0;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
+.coaster:not(:fullscreen) .cbtns{bottom:auto;top:110px}
+.coaster:not(:fullscreen) .csay{top:62px}
 </style>
 </head>
 <body>
@@ -1472,10 +1474,15 @@ function takeFive() {
   const exitB = el("button", { type: "button", class: "cexit" }, "✖ Exit Ride");
   const muteB = el("button", { type: "button", class: "cmute" }, "🔊 Sound on");
   ov.append(cv, hud, say, el("div", { class: "cbtns" }, muteB, exitB));
-  document.body.append(ov); document.body.style.overflow = "hidden";
+  document.body.append(ov);
+  const embedded = window.parent !== window, canFS = !!(ov.requestFullscreen || ov.webkitRequestFullscreen);
+  if (embedded && !canFS) {   // inside the website frame on phones that can't go full screen: show the ride right where the visitor tapped
+    const h = Math.min(innerHeight, 640); ov.style.position = "absolute"; ov.style.height = h + "px"; ov.style.top = Math.max(0, (window.__lastTapY || 0) - h / 2) + "px"; ov.style.bottom = "auto";
+  } else document.body.style.overflow = "hidden";
+  try { const fs = ov.requestFullscreen || ov.webkitRequestFullscreen; if (fs) { const p = fs.call(ov); if (p && p.catch) p.catch(() => {}); } } catch (e) {}   // full screen, so the ride fits the screen even inside an embed
   const ctx = cv.getContext("2d"); let W, H;
-  const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
-  fit(); addEventListener("resize", fit);
+  const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); W = ov.clientWidth || innerWidth; H = ov.clientHeight || innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+  fit(); addEventListener("resize", fit); document.addEventListener("fullscreenchange", () => setTimeout(fit, 60));
   // sound: lift-hill clicks and a whoosh that follows your speed
   let ac = null, noise = null, ng = null, mute = false;
   try { ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -1504,7 +1511,7 @@ function takeFive() {
     const back = el("button", { type: "button", class: "cagain main" }, "⬅ Back to My Trip"); back.onclick = close;
     ov.querySelector(".cbtns").prepend(again, back);
   }
-  function close() { cancelAnimationFrame(raf); hush(); try { ac && ac.close(); } catch (e) {} removeEventListener("resize", fit); ov.remove(); document.body.style.overflow = ""; state.paused = wasPaused; }
+  function close() { try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (e) {} cancelAnimationFrame(raf); hush(); try { ac && ac.close(); } catch (e) {} removeEventListener("resize", fit); ov.remove(); document.body.style.overflow = ""; state.paused = wasPaused; }
   exitB.onclick = close;
   function project(d, rel, latRel, pitch) { // world (forward d, up rel, right latRel) -> screen
     const z = d * Math.cos(pitch) + rel * Math.sin(pitch), y = rel * Math.cos(pitch) - d * Math.sin(pitch);
@@ -2026,6 +2033,7 @@ function report() {
 
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
 document.body.classList.toggle("nomotion", !motion.on);
+addEventListener("pointerdown", e => { window.__lastTapY = e.pageY; }, true);
 buildBanner();
 home();
 
