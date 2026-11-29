@@ -1669,7 +1669,7 @@ function opt(group, val, em, title, sub) {
     el("span", { class: "em" }, em), title, sub ? el("small", {}, sub) : null);
 }
 function home() {
-  stopScene(); document.body.style.background = ""; hush(); state.paused = false; window.scrollTo(0, 0);
+  stopScene(); document.body.style.background = ""; hush(); state.paused = false; window.scrollTo(0, 0); frameTop();
   const a = app(); a.innerHTML = "";
   a.append(
     el("div", { class: "hero" },
@@ -1809,7 +1809,7 @@ function stopScene() { if (curScene) { curScene.stop(); curScene = null; } clear
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function showStop(silent) {
-  stopScene(); window.scrollTo(0, 0);
+  stopScene(); window.scrollTo(0, 0); frameTop();
   const s = state.stops[state.idx], n = state.stops.length;
   document.body.style.background = SHADE[s.id] || "";
   state.zoom = 0;
@@ -2013,7 +2013,7 @@ function reportText() {
   return `My Up to Down to Way Down trip (${journeyText()}) from Learn...Wow! at NuSparkLearnWow.com\n\n` + L.join("\n\n");
 }
 function report() {
-  stopScene(); hush(); window.scrollTo(0, 0);
+  stopScene(); hush(); window.scrollTo(0, 0); frameTop();
   const a = app(); a.innerHTML = "";
   const ai = `I just took a learning trip called "Up to Down to Way Down" on Learn...Wow! (NuSparkLearnWow.com). Here are my stops. Please give me another look: add the most fascinating extra facts for each stop, explain how scientists discovered or measured them, correct anything that has changed with new discoveries, and suggest 5 great questions I could explore next.\n\n` + reportText();
   const copy = (t, msg) => navigator.clipboard.writeText(t).then(() => toast(msg)).catch(() => toast("Copy didn't work on this device"));
@@ -2033,9 +2033,21 @@ function report() {
 
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
 document.body.classList.toggle("nomotion", !motion.on);
+// ----- fit the website frame: tell the page how tall the tool is, and bring the tool's top into view on each new screen -----
+const inFrame = window.parent !== window;
+let lastH = 0;
+function sendHeight() {
+  if (!inFrame) return;
+  const h = Math.ceil(document.body.getBoundingClientRect().height);
+  if (Math.abs(h - lastH) > 4) { lastH = h; try { window.parent.postMessage({ type: "udw-height", h }, "*"); } catch (e) {} }
+}
+function frameTop() { if (inFrame && state.ready) try { window.parent.postMessage({ type: "udw-top" }, "*"); } catch (e) {} }
+if (inFrame && "ResizeObserver" in window) new ResizeObserver(sendHeight).observe(document.body);
+setInterval(sendHeight, 1500);
 addEventListener("pointerdown", e => { window.__lastTapY = e.pageY; }, true);
 buildBanner();
 home();
+state.ready = true;
 
 </script>
 </body>
