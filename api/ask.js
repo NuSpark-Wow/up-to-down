@@ -4,6 +4,7 @@
 //   deeper — Dig Deeper on one stop (about double the length of the stop's own text)
 //   ask    — Got a Question? Mr. Paul answers follow-up questions (and may ask a clarifying question back)
 //   scene  — Surprise Me / Explore your own topic: 4 brand-new things to discover in the window scene
+//   blue   — Out of the Blue: a whole surprise bonus stop that isn't in the tool's pool of stops
 //
 // Vercel settings: ANTHROPIC_API_KEY (required). Optional: ANTHROPIC_MODEL, DAILY_LIVE_LIMIT.
 
@@ -75,7 +76,7 @@ module.exports = async (req, res) => {
   if (overLimit(ip)) return res.status(429).json({ error: "limit", message: "You've explored a lot today! Come back tomorrow and the trip will be ready." });
 
   const b = typeof req.body === "string" ? safeJSON(req.body) : (req.body || {});
-  const mode = b.mode === "ask" ? "ask" : b.mode === "scene" ? "scene" : "deeper";
+  const mode = ["ask", "scene", "blue"].includes(b.mode) ? b.mode : "deeper";
   const level = b.level === "kid" ? "kid" : "adult";
   const stop = clip(b.stop, 80);
   const where = clip(b.where, 80);
@@ -83,6 +84,22 @@ module.exports = async (req, res) => {
   const sys = SYSTEM + "\n\n" + LEVELS[level];
 
   try {
+    if (mode === "blue") {
+      const zone = clip(b.zone, 20) || "Space";
+      const avoid = (Array.isArray(b.avoid) ? b.avoid : []).slice(0, 40).map(x => clip(x, 60)).filter(Boolean).join("; ");
+      const j = await claudeJSON(sys, `OUT OF THE BLUE: invent one surprise bonus stop for the ${zone} part of the trip (the visitor was just at "${clip(b.near, 60)}"). Pick a real, fascinating ${zone === "Space" ? "place, object or phenomenon in space or the sky" : zone === "Earth" ? "natural feature or process of the land, the ground or the inside of the Earth (not a travel destination: think science, like salt flats, sinkholes, lava tubes, permafrost, quicksand or petrified forests)" : "ocean place, zone, creature community or phenomenon"} that is NOT one of these: ${avoid}.
+Call give_answer with {"name": "2 to 5 words", "emoji": "one emoji", "meter": "a short real measurement for it, like '3 miles deep' or '4.2 light-years'", "sub": "what that number means, under 10 words", "img": "3 to 5 literal photo search words", "text": "${level === "kid" ? "60 to 80" : "100 to 130"} words: what it is, how it works, real numbers, one surprise", "terms": [["term", "one-sentence definition"], ["term", "one-sentence definition"]], "wow": "one surprising true fact, one or two sentences", "zoom": ["Zooming in on ...", "Closest view: ..."], "items": [exactly 4 things you could find or see there, each ["emoji", "2 to 5 word title", "one or two sentences, 25 to 40 words, true and specific"]]}. Well-established facts only.`, 2200);
+      const ok = j && j.name && j.text && Array.isArray(j.items);
+      if (!ok) return res.status(200).json({ ok: false, message: "Mr. Paul couldn't find a surprise just now. Try again." });
+      const pair = x => Array.isArray(x) ? [clip(x[0], 40), clip(x[1], 200)] : [clip(x && (x.term || x.t), 40), clip(x && (x.definition || x.d), 200)];
+      const stop = { name: clip(j.name, 60), emoji: clip(j.emoji, 8) || "🎲", meter: clip(j.meter, 40), sub: clip(j.sub, 80), img: clip(j.img, 60) || clip(j.name, 60),
+        text: clip(j.text, 1200), wow: clip(j.wow, 320), terms: (Array.isArray(j.terms) ? j.terms : []).slice(0, 2).map(pair).filter(x => x[0] && x[1]),
+        zoom: Array.isArray(j.zoom) && j.zoom.length >= 2 ? j.zoom.slice(0, 2).map(z => clip(z, 100)) : ["Zooming in for a closer look", "Closest view: the fine details up close"],
+        items: j.items.slice(0, 4).map(x => Array.isArray(x) ? [clip(x[0], 8) || "✨", clip(x[1], 60), clip(x[2], 320)] : [clip(x && x.emoji, 8) || "✨", clip(x && x.title, 60), clip(x && x.fact, 320)]).filter(x => x[1] && x[2]) };
+      if (stop.items.length < 2) return res.status(200).json({ ok: false, message: "Mr. Paul couldn't find a surprise just now. Try again." });
+      return res.status(200).json({ ok: true, stop });
+    }
+
     if (mode === "scene") {
       const topic = clip(b.topic, 80);
       const avoid = (Array.isArray(b.avoid) ? b.avoid : []).slice(0, 40).map(x => clip(x, 60)).filter(Boolean).join("; ");
