@@ -279,6 +279,21 @@ body.nomotion .find{animation:none}
 .howto .hn{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#123166;font-weight:900;font-size:13px;align-items:center;justify-content:center;margin-right:6px}
 .ctrl{background:rgba(6,14,30,.92)!important}
 @media(max-width:560px){.jstep b{font-size:12px}.jar{font-size:16px}}
+.jstep .jd{font-size:12px;color:var(--dim);line-height:1.3}
+.jhelp{color:var(--dim);font-size:14px;margin:0 0 10px}
+.srow{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin:8px 0}
+.slab{display:flex;flex-direction:column}.slab b{font-size:15px;color:#fff}.slab span{font-size:12px;color:var(--dim)}
+.sbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sbtns.four{grid-template-columns:repeat(4,1fr)}
+.zbtn{background:#0b1c3d;border:2px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 6px;font-weight:800;font-size:15px}
+.zbtn.on{border-color:var(--gold);background:#1a2f5c;box-shadow:0 0 0 2px rgba(242,179,61,.25)}
+.zbtn.no,.zbtn:disabled{opacity:.3;cursor:not-allowed}
+.jsum{margin-top:10px;background:#081a38;border:1px solid var(--cyan);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--dim)}.jsum b{color:#fff}
+.leghd{font-size:10.5px;font-weight:900;color:var(--cyan);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 2px 4px}
+@media(max-width:560px){.srow{grid-template-columns:1fr}.sbtns.four{grid-template-columns:repeat(2,1fr)}.zbtn{font-size:14px;padding:10px 4px}.journey{flex-direction:column}}
+.swap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.swap button{background:#1a2f5c;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px}
+.swap span{font-size:12.5px;color:var(--dim)}
+.bonus{margin-top:8px;display:inline-block;background:linear-gradient(135deg,#3a1a5c,#123166);border:1px solid var(--gold);color:#ffe3a0;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
 </style>
 </head>
 <body>
@@ -667,6 +682,178 @@ const SHADE = { space:"#04060f", solar:"#060a1a", moon:"#08102a", iss:"#0b1636",
 const HINTS = ["Psst! Tap the {e}. It has a great story.", "Ooh, what's that {e}? Let's check it out!", "Hey, see the {e}? Tap it. You'll like this one.", "Don't miss the {e}. Wow...Who Knew?"];
 const KIDHINTS = ["Psst! Tap the {e}!", "Ooh, what's that {e}? Tap it!", "Hey explorer, check out the {e}!", "Tap the {e}. It's super cool!"];
 
+// ---------- 18 MORE STOPS: each place now has a pool of 12; every visit picks 6 at random ----------
+const T2 = (a1, a2, k1, k2) => ({ adult: [a1, a2], kid: [k1, k2] });
+const SPACE2 = {
+nebula: { id:"nebula", name:"A Star Nursery: The Nebula", emoji:"✨", meter:"1,300 light-years", sub:"to the Orion Nebula, the closest big star nursery", img:"Orion Nebula Hubble",
+  adult:"Nebulas are giant clouds of gas and dust, mostly hydrogen. Inside the Orion Nebula, about 24 light-years across, gravity pulls clumps of gas together until they get hot and dense enough to ignite nuclear fusion: a star is born. The Orion Nebula holds a cluster of about 2,000 young stars. Other nebulas are leftovers of dying stars: in about 5 billion years, our Sun will puff its outer layers into a glowing shell called a planetary nebula. The famous Pillars of Creation in the Eagle Nebula are towers of gas about 4 light-years tall.",
+  kid:"This colorful cloud is a star nursery! Nebulas are giant clouds of gas and dust. Gravity squeezes clumps of gas until they get so hot they light up as brand-new stars. The Orion Nebula is so big that light takes about 24 years to cross it.",
+  terms:T2(["Nebula","A giant cloud of gas and dust in space, where stars are born or where dying stars leave their outer layers."],["Nuclear fusion","When atoms squeeze together and release huge amounts of energy. It powers every star."],["Nebula","A giant cloud of gas and dust in space."],["Star","A giant ball of hot gas that makes its own light, like our Sun."]),
+  wow:"Space telescopes have spotted disks of dust around baby stars in the Orion Nebula that may be forming new planets right now.",
+  diag:"How a star is born. A cloud of gas and dust collapses into clumps, a clump heats up into a glowing protostar with a spinning disk around it, and when fusion switches on in its core, it becomes a star. The leftover disk can form planets." },
+exo: { id:"exo", name:"Other Worlds: Exoplanets", emoji:"🪐", meter:"4.2 light-years", sub:"to Proxima b, the closest known exoplanet", img:"exoplanet artist illustration NASA",
+  adult:"An exoplanet is a planet orbiting a star other than our Sun. Astronomers have confirmed more than 6,000 of them, and most stars probably have planets. The closest known, Proxima b, circles Proxima Centauri about 4.2 light-years away, close in space terms, yet our fastest spacecraft would need thousands of years to get there. Most exoplanets are found by watching a star dim slightly as a planet passes in front of it, or by spotting the star wobble as a planet tugs on it. Some are giant gas planets orbiting closer than Mercury does, and a few sit in the habitable zone, where liquid water could exist.",
+  kid:"Our Sun isn't the only star with planets! Scientists have found more than 6,000 planets circling other stars. They're called exoplanets. The closest one is so far away that even our fastest spaceship would need thousands of years to get there.",
+  terms:T2(["Exoplanet","A planet that orbits a star other than our Sun."],["Habitable zone","The distance from a star where a planet is neither too hot nor too cold for liquid water."],["Exoplanet","A planet that circles a different star, far beyond our solar system."],["Habitable zone","The just-right distance from a star, not too hot and not too cold, for water to stay liquid."]),
+  wow:"Some exoplanets orbit two stars at once, like Kepler-16b, so a sunset there would have two suns going down.",
+  diag:"The transit method. When a planet passes in front of its star, it blocks a tiny bit of light. A telescope sees the star's brightness dip on schedule, every time the planet goes around." },
+pluto: { id:"pluto", name:"Pluto and the Kuiper Belt", emoji:"🤍", meter:"3.7 billion miles", sub:"(5.9 billion km): Pluto's average distance from the Sun", img:"Pluto New Horizons heart",
+  adult:"Far past Neptune lies the Kuiper Belt, a huge ring of icy bodies left over from when the planets formed. Pluto is its most famous member. In 2006, astronomers reclassified it as a dwarf planet, partly because it hasn't cleared its orbit of other objects. When NASA's New Horizons flew past in 2015, it found mountains of water ice and a giant heart-shaped plain of frozen nitrogen. Pluto takes 248 Earth years to circle the Sun, and sunlight there is more than 1,000 times dimmer than on Earth.",
+  kid:"Way out past Neptune is Pluto, a small icy world. It has a giant heart shape on its surface made of frozen nitrogen. Pluto is so far away that one trip around the Sun takes 248 years!",
+  terms:T2(["Kuiper Belt","A wide ring of icy bodies beyond Neptune, left over from the birth of the solar system."],["Dwarf planet","A round world that orbits the Sun but hasn't cleared other objects out of its path, like Pluto."],["Dwarf planet","A small, round world that circles the Sun but isn't counted as a full planet."],["Kuiper Belt","A giant ring of icy space rocks way out past Neptune."]),
+  wow:"Pluto's biggest moon, Charon, is about half Pluto's size. The two circle a point in space between them, like a pair of dancers spinning.",
+  diag:"Pluto's orbit is stretched and tilted. For part of its 248-year trip it comes closer to the Sun than Neptune. Around both lies the Kuiper Belt, a wide ring of icy bodies." },
+saturn: { id:"saturn", name:"Saturn", emoji:"🪐", meter:"890 million miles", sub:"(1.4 billion km) from the Sun", img:"Saturn rings Cassini NASA",
+  adult:"Saturn is a giant ball made mostly of hydrogen and helium, about nine times as wide as Earth. It's the least dense planet: if you could find a bathtub big enough, Saturn would float. Its rings are made of countless chunks of water ice, from dust-size to house-size. Saturn has more known moons than any other planet, well over 200. Its moon Titan has a thick atmosphere and lakes of liquid methane, and its moon Enceladus sprays jets of water from an ocean hidden under its ice. NASA's Cassini spacecraft studied Saturn for 13 years before diving into it in 2017.",
+  kid:"Here's Saturn, the planet with the famous rings! The rings are made of chunks of ice, from tiny grains to pieces as big as a house. Saturn is so light for its size that it would float in a giant bathtub. It also has more than 200 moons!",
+  terms:T2(["Gas giant","A huge planet made mostly of hydrogen and helium, with no solid surface."],["Ring system","Bands of ice and rock that orbit a planet. All four giant planets have rings, but Saturn's are the brightest."],["Ring","A flat band of ice chunks circling a planet."],["Moon","A natural object that circles a planet. Saturn has more than 200!"]),
+  wow:"A day on Saturn lasts only about 10 and a half hours, even though the planet is about nine times wider than Earth.",
+  diag:"Saturn and its main rings, with the Cassini Division gap between them. Earth is drawn to the same scale for comparison: Saturn is about nine times wider." },
+jupiter: { id:"jupiter", name:"Jupiter", emoji:"🟠", meter:"484 million miles", sub:"(778 million km) from the Sun", img:"Jupiter Juno NASA Great Red Spot",
+  adult:"Jupiter is the biggest planet by far: more than 1,300 Earths could fit inside it, and it's more than twice as massive as all the other planets combined. It's made mostly of hydrogen and helium, with no solid surface to land on. Its stripes are bands of clouds pulled by winds of hundreds of miles an hour, and its Great Red Spot is a storm wider than Earth. Jupiter spins faster than any other planet, once about every 10 hours. Its strong gravity holds nearly 100 known moons, including Ganymede, the largest moon in the solar system.",
+  kid:"Jupiter is the giant of the solar system. More than 1,300 Earths could fit inside it! It has no ground to stand on, just layers of gas and clouds. Its Great Red Spot is a storm bigger than our whole planet.",
+  terms:T2(["Gas giant","A huge planet made mostly of hydrogen and helium, with no solid surface."],["Great Red Spot","A giant storm on Jupiter, wider than Earth, watched for at least 150 years."],["Gas giant","A giant planet made of gas, with no ground to stand on."],["Storm","Strong winds swirling around. Jupiter's biggest storm is bigger than Earth!"]),
+  wow:"Jupiter has faint rings too, made of dust, and its moon Io is the most volcanic place in the solar system.",
+  diag:"Jupiter's cloud bands and Great Red Spot, with Earth drawn to the same scale. Below are its four biggest moons, the ones Galileo discovered in 1610." },
+mars: { id:"mars", name:"Mars", emoji:"🔴", meter:"140 million miles", sub:"(225 million km): Mars' average distance from Earth", img:"Mars surface Perseverance rover",
+  adult:"Mars is a cold desert world about half as wide as Earth. It's red because its dusty surface is rich in iron oxide, basically rust. Mars has the solar system's tallest volcano, Olympus Mons, and a canyon, Valles Marineris, that would stretch across the United States. Dry riverbeds and lake beds show that water once flowed there billions of years ago. Today NASA rovers like Curiosity and Perseverance drive across its surface, and Perseverance has collected rock samples that could one day come to Earth. A day on Mars lasts about 24 hours and 37 minutes.",
+  kid:"Welcome to Mars, the Red Planet! It's red because its dust is full of rust. Mars has the tallest volcano in the solar system and a canyon as long as the United States is wide. Robot rovers drive around on it right now, looking for clues about water and life.",
+  terms:T2(["Rover","A robot vehicle that drives across another world, taking pictures and studying rocks."],["Iron oxide","Iron combined with oxygen: rust. It gives Mars its red color."],["Rover","A robot car that explores another planet."],["Red Planet","A nickname for Mars, because its dust is rusty red."]),
+  wow:"Sunsets on Mars look blue, because the fine dust in its air scatters blue light toward the setting Sun.",
+  diag:"Why the distance to Mars keeps changing. Earth and Mars circle the Sun at different speeds, so sometimes they're on the same side (about 34 million miles apart at the closest) and sometimes on opposite sides (about 250 million miles)." }
+};
+const EARTH2 = {
+glacier: { id:"glacier", name:"Glaciers and Ice Sheets", emoji:"🧊", meter:"Up to 3 miles thick", sub:"(4.8 km): the thickest ice in Antarctica", img:"glacier blue ice crevasse",
+  adult:"A glacier is a huge mass of ice that forms where more snow falls each winter than melts each summer. Year after year, the snow packs down into dense ice that slowly flows downhill under its own weight. The biggest are the ice sheets covering Antarctica and Greenland, which together hold about two-thirds of the world's fresh water. In places, Antarctica's ice is nearly 3 miles thick. As glaciers move, they grind rock into fine powder and carve wide U-shaped valleys. Many glaciers around the world are shrinking as the climate warms.",
+  kid:"Glaciers are giant rivers of ice that move very slowly downhill. They form when snow piles up year after year and gets squished into ice. The ice covering Antarctica is almost 3 miles thick in some places!",
+  terms:T2(["Glacier","A large mass of ice, built from years of packed snow, that slowly flows under its own weight."],["Ice sheet","A glacier so big it covers a huge area of land, like Antarctica or Greenland."],["Glacier","A giant, slow river of ice."],["Ice sheet","A gigantic blanket of ice that covers land, like Antarctica."]),
+  wow:"Old glacier ice can look bright blue, because it's so dense that it soaks up red light and lets blue light through.",
+  diag:"How a glacier works. Snow piles up high on the mountain and packs into ice. The ice flows slowly downhill, cracks open into crevasses, scrapes up rock, and melts or breaks off as icebergs at the lower end." },
+rainforest: { id:"rainforest", name:"Rainforests", emoji:"🌳", meter:"About 150 feet up", sub:"(45 m): the top of the rainforest canopy", img:"rainforest canopy aerial mist",
+  adult:"Tropical rainforests cover only about 6% of Earth's land, yet they're home to roughly half of all known kinds of plants and animals. Many get more than 80 inches (2 m) of rain a year. The Amazon is the largest, covering about 2 million square miles. Most life lives up in the canopy, where tall trees compete for sunlight; the forest floor can get as little as 2% of it. Rainforests pull huge amounts of carbon dioxide from the air, and the Amazon makes some of its own rain: water released by its trees rises, forms clouds and falls again.",
+  kid:"Welcome to the rainforest, the busiest place on land! About half of all the kinds of plants and animals live in rainforests. The trees are so tall and thick that the ground stays dark, even at noon. The Amazon rainforest even makes some of its own rain!",
+  terms:T2(["Canopy","The thick upper layer of leaves and branches where most rainforest life lives."],["Biodiversity","The variety of living things in a place. Rainforests have more than anywhere else on land."],["Canopy","The leafy rooftop of the forest, way up high."],["Species","One kind of living thing, like a jaguar or a toucan."]),
+  wow:"A single rainforest tree can be home to dozens of kinds of ants. One scientist counted 43 ant species on one tree in Peru.",
+  diag:"The layers of a rainforest. Giant emergent trees poke above the canopy, the canopy holds most of the life, the understory is shady, and the forest floor is dark and damp." },
+desert: { id:"desert", name:"Deserts", emoji:"🏜️", meter:"Under 10 inches", sub:"(25 cm) of rain a year: what makes a desert", img:"sand dunes desert aerial",
+  adult:"A desert is any place that gets very little rain, usually less than 10 inches (25 cm) a year, so deserts can be hot or cold. The largest is actually Antarctica. The largest hot desert, the Sahara, is about the size of the United States, and only about a quarter of it is sand dunes; most is rock and gravel. Deserts swing from scorching days to chilly nights because dry air holds little heat. Desert life has clever ways to survive: cactuses store water in their stems, and many animals come out only at night.",
+  kid:"Deserts are the driest places on Earth. They get less than 10 inches of rain in a whole year. Some are hot and sandy, and some are freezing cold. The biggest desert in the world is actually Antarctica!",
+  terms:T2(["Desert","A place that gets very little rain, usually under 10 inches a year. It can be hot or cold."],["Rain shadow","A dry area behind mountains, where air has already dropped its rain on the other side."],["Desert","A super dry place with hardly any rain."],["Cactus","A desert plant that stores water inside its thick stem."]),
+  wow:"The hottest air temperature ever officially recorded on Earth, 134°F (56.7°C), was measured in Death Valley, California, in 1913.",
+  diag:"A rain shadow. Moist air rises over mountains, cools and drops its rain on the near side. The air that sinks down the far side is dry, so a desert forms behind the mountains." },
+geyser: { id:"geyser", name:"Geysers and Hot Springs", emoji:"♨️", meter:"Up to 300 feet high", sub:"the tallest geyser eruptions on Earth", img:"geyser eruption steam",
+  adult:"A geyser is a hot spring with pressure-cooker plumbing. Rain and snowmelt seep deep underground, where rock heated by magma warms the water far past its normal boiling point; the weight of the water above keeps it from boiling. When some of it finally flashes into steam, it pushes water out of the vent, the pressure drops, and the rest boils explosively. About half of the world's geysers are in Yellowstone National Park. Steamboat Geyser, the world's tallest active geyser, can blast water more than 300 feet high.",
+  kid:"Whoosh! A geyser is a hot spring that shoots water and steam high into the air. Water underground gets heated by hot rock until it's way hotter than boiling, then it blasts out like a shaken soda. About half of all the geysers in the world are in Yellowstone.",
+  terms:T2(["Geyser","A hot spring that erupts, shooting water and steam into the air."],["Superheated water","Water heated past its normal boiling point, kept from boiling by pressure."],["Geyser","A hot spring that blasts water and steam into the air."],["Steam","Water that's so hot it turns into a gas."]),
+  wow:"The bright rainbow colors of some hot springs come from heat-loving microbes, each kind living at a different temperature.",
+  diag:"Inside a geyser. Water seeps down through cracks, gets superheated by hot rock above magma, and collects in a narrow pipe. When some flashes to steam, the whole column erupts out the top." },
+canyon: { id:"canyon", name:"Canyons", emoji:"🏞️", meter:"About 1 mile deep", sub:"(1.8 km): the depth of the Grand Canyon", img:"canyon rock layers river aerial",
+  adult:"Canyons are deep valleys carved mostly by rivers. A river carries sand and rocks that act like sandpaper, grinding away its bed a tiny bit at a time. If the land slowly rises at the same time, the river cuts deeper and deeper. The Colorado River carved the Grand Canyon over roughly 5 to 6 million years, cutting down about a mile through layers of rock. Those layers are a timeline: the oldest rocks at the bottom are nearly 2 billion years old. Wind, ice and flash floods widen canyons too, and slot canyons can be narrower than a hallway yet more than 100 feet deep.",
+  kid:"Canyons are giant cuts in the land carved by rivers. The river's water carries sand and rocks that scrub away the ground like sandpaper, very slowly. The Grand Canyon is about a mile deep, and it took millions of years to carve!",
+  terms:T2(["Erosion","The slow wearing away of rock and soil by water, wind and ice."],["Sedimentary rock","Rock made from layers of sand, mud or shells pressed together over time."],["Erosion","When water, wind or ice slowly wears away rock."],["Rock layers","Rock stacked like pancakes. The deeper the layer, the older it usually is."]),
+  wow:"The Yarlung Tsangpo canyon in Tibet is even deeper than the Grand Canyon, plunging more than 3 miles in places.",
+  diag:"How a river carves a canyon. As the land slowly rises, the river keeps cutting down through the rock layers, exposing older and older rock on the canyon walls." },
+fault: { id:"fault", name:"Earthquake Faults", emoji:"📈", meter:"About 6 miles down", sub:"(10 km): where many earthquakes start", img:"San Andreas fault aerial",
+  adult:"Earth's crust is broken into plates that grind past each other. Where rocks lock together along a crack called a fault, stress builds for years or centuries until the rocks suddenly slip, releasing energy as earthquake waves. The spot underground where the slip starts is the focus; the point on the surface above it is the epicenter. California's San Andreas Fault marks where the Pacific Plate slides past the North American Plate, on average a little over an inch a year. On the magnitude scale, each whole number up means about 32 times more energy. The strongest quake ever recorded was a magnitude 9.5 in Chile in 1960.",
+  kid:"Earthquakes start deep underground, where giant pieces of Earth's crust get stuck as they push past each other. When they suddenly slip, the ground shakes! Each step up the earthquake scale means about 32 times more energy.",
+  terms:T2(["Fault","A crack in Earth's crust where blocks of rock move past each other."],["Epicenter","The spot on the surface directly above where an earthquake starts."],["Fault","A crack in the ground where rocks slide past each other."],["Epicenter","The spot on the ground right above where the earthquake starts."]),
+  wow:"Instruments detect about half a million earthquakes a year around the world, but most are too small for anyone to feel.",
+  diag:"Inside an earthquake. Two blocks of rock lock along a fault, then suddenly slip. Waves spread out from the focus underground, and the shaking is strongest at the epicenter on the surface above it." }
+};
+const SEA2 = {
+tide: { id:"tide", name:"Tide Pools", emoji:"⭐", meter:"The shoreline", sub:"where the sea meets the land, twice a day", img:"tide pool sea star anemone",
+  adult:"Where rocky shores meet the sea, the tide comes in and goes out about twice a day, leaving pools of seawater trapped among the rocks. Life in these tide pools has to handle a lot: crashing waves, hot sun at low tide, and water that gets saltier as it evaporates or fresher when it rains. Sea stars, anemones, crabs, snails and mussels have clever tricks, like clamping shut or clinging tight. The zone between high and low tide is called the intertidal zone, and different creatures live at different heights depending on how long they can stay dry.",
+  kid:"Tide pools are little ocean worlds left behind in the rocks when the tide goes out. Sea stars, crabs, snails and sea anemones live there. They have to hold on tight when the waves crash and stay wet when the water goes away.",
+  terms:T2(["Intertidal zone","The strip of shore between the high-tide and low-tide lines, underwater part of the day and dry the rest."],["Tide","The daily rise and fall of the sea, caused mostly by the Moon's gravity."],["Tide pool","A puddle of seawater left in the rocks when the tide goes out."],["Sea star","A sea animal with arms, often called a starfish."]),
+  wow:"A sea star can push its own stomach out through its mouth to digest food outside its body, even inside a mussel's shell.",
+  diag:"The zones of a rocky shore. The splash zone only gets sea spray, the high zone is underwater only at high tide, and the low zone is dry only at the lowest tides. Each zone has its own creatures." },
+polar: { id:"polar", name:"Polar Seas and Icebergs", emoji:"🐧", meter:"About 90% hidden", sub:"how much of an iceberg sits below the water", img:"iceberg polar sea penguins",
+  adult:"Around the North and South Poles, the sea is so cold that its surface freezes into sea ice, which grows each winter and shrinks each summer. Icebergs are different: they're chunks of glaciers, made of fresh water, that break off into the ocean. Because ice is a little less dense than seawater, about 90% of an iceberg floats below the surface. Polar seas are surprisingly full of life. Cold water holds lots of oxygen and nutrients, feeding huge blooms of plankton, which feed krill, which feed penguins, seals and whales.",
+  kid:"Brrr! Polar seas are the icy oceans near the North and South Poles. Icebergs float here, with about 90% of them hidden under the water. Even though it's freezing, these seas are packed with life, from tiny krill to giant whales and penguins.",
+  terms:T2(["Sea ice","Frozen seawater that forms on the ocean surface near the poles."],["Krill","Small shrimp-like animals that swarm in polar seas and feed whales, seals and penguins."],["Iceberg","A giant floating chunk of ice that broke off a glacier."],["Krill","Tiny shrimp-like animals that whales love to eat."]),
+  wow:"Seawater freezes at about 28°F (-2°C), colder than fresh water, because the salt gets in the way.",
+  diag:"Why we only see the tip of the iceberg. Ice is a little lighter than seawater, so about one-tenth floats above the surface and nine-tenths stays hidden below." },
+kelp: { id:"kelp", name:"Kelp Forests", emoji:"🌿", meter:"Up to 150 feet tall", sub:"(45 m): giant kelp reaching for sunlight", img:"kelp forest underwater sunlight",
+  adult:"In cool, nutrient-rich coastal waters, giant kelp grows into underwater forests. Kelp isn't a plant but a kind of large brown algae. It anchors to rocks with a root-like holdfast and is held up toward the light by gas-filled bulbs. Giant kelp can grow up to about 2 feet a day and reach about 150 feet long. Kelp forests shelter fish, seals and sea otters. Sea otters help protect them by eating sea urchins, which would otherwise mow the kelp down.",
+  kid:"Welcome to an underwater forest! Kelp is a giant seaweed that can grow up to 2 feet in a single day. Fish hide between the tall strands, and sea otters wrap themselves in kelp so they don't drift away while they sleep.",
+  terms:T2(["Kelp","A large brown algae that grows in underwater forests in cool coastal seas."],["Holdfast","The root-like base that anchors kelp to rocks. It holds on but doesn't take in food."],["Kelp","A super tall seaweed that grows like an underwater forest."],["Algae","Simple living things that make food from sunlight, like seaweed."]),
+  wow:"Sea otters have the thickest fur of any animal, up to about a million hairs per square inch.",
+  diag:"The parts of giant kelp. The holdfast grips the rocks, the stem-like stipe grows up, gas-filled bulbs float the leafy blades toward the sunlight, and the top spreads out into a canopy." },
+coral: { id:"coral", name:"Coral Reefs", emoji:"🪸", meter:"Mostly within 150 feet", sub:"(45 m) of the surface, where reef corals get sunlight", img:"coral reef fish underwater",
+  adult:"A coral reef is built by tiny animals called coral polyps. Each polyp builds a skeleton of limestone, and over thousands of years those skeletons pile up into reefs. Most reef-building corals have tiny algae living inside them that use sunlight to make food and share it, which is why reefs grow in clear, shallow, sunny water. Reefs cover less than 1% of the ocean floor, yet about a quarter of all marine species depend on them. When the water gets too warm, corals push out their algae and turn white, called bleaching; if the heat lasts too long, they can die.",
+  kid:"Coral reefs are underwater cities built by tiny animals called corals. Each coral builds a hard little skeleton, and millions of them together make a reef. About a quarter of all ocean animals live on or around coral reefs!",
+  terms:T2(["Coral polyp","A tiny, soft animal with tentacles that builds a limestone skeleton. Millions of them build a reef."],["Coral bleaching","When stressed corals push out their food-making algae and turn white."],["Coral","A tiny animal that builds a hard skeleton. Lots of them make a reef."],["Reef","A big underwater structure built by corals, home to tons of sea life."]),
+  wow:"Parrotfish crunch coral and poop out sand. One big parrotfish can make hundreds of pounds of sand a year, helping build white beaches.",
+  diag:"Inside a coral polyp. Tentacles catch food, tiny algae living in its tissue make food from sunlight, and the polyp builds a limestone cup beneath it. Millions of cups add up to a reef." },
+seamount: { id:"seamount", name:"Underwater Mountains", emoji:"⛰️", meter:"Over 3,300 feet tall", sub:"(1,000 m) from the seafloor: what makes a seamount", img:"seamount deep sea coral NOAA",
+  adult:"The seafloor is covered with underwater mountains called seamounts, most of them old volcanoes that never reached the surface. Scientists estimate there are tens of thousands of seamounts more than 3,300 feet (1,000 m) tall, and only a small fraction have been explored. Seamounts are oases of life: currents sweep up and around them, bringing nutrients that feed corals, sponges, fish and visiting sharks and whales. The longest mountain range on Earth is underwater too: the mid-ocean ridge, winding about 40,000 miles around the planet.",
+  kid:"There are mountains under the sea! Most are old volcanoes called seamounts that never poked above the water. Ocean currents bring food up their sides, so they're crowded with fish, corals and sponges. The longest mountain range on Earth is hidden underwater!",
+  terms:T2(["Seamount","An underwater mountain, usually an old volcano, rising at least 3,300 feet from the seafloor."],["Mid-ocean ridge","A chain of underwater volcanic mountains, about 40,000 miles long, where new seafloor forms."],["Seamount","A mountain hiding under the sea."],["Ridge","A long line of underwater mountains."]),
+  wow:"In 2005, a US Navy submarine crashed into an uncharted seamount near Guam, a reminder of how little of the seafloor has been mapped in detail.",
+  diag:"Why seamounts are full of life. Deep currents hit the mountain and are pushed upward, carrying nutrients that feed plankton, corals, fish and bigger visitors around the slopes and summit." },
+shipwreck: { id:"shipwreck", name:"Shipwrecks", emoji:"⚓", meter:"12,500 feet down", sub:"(3,800 m): where the Titanic rests", img:"shipwreck underwater coral",
+  adult:"Millions of shipwrecks may lie on the ocean floor. In the deep sea, cold, dark, low-oxygen water can preserve wrecks for a long time. The Titanic, which sank in 1912, lies about 12,500 feet (3,800 m) down and wasn't found until 1985. Wrecks become artificial reefs, giving corals, sponges and fish a place to live. But they don't last forever: on the Titanic, iron-eating bacteria form rusticles, icicle-like formations of rust that are slowly breaking the ship down. Explorers use sonar, robot subs and even 3D scanning to map wrecks without disturbing them.",
+  kid:"Shipwrecks are sunken ships resting on the ocean floor. There may be millions of them! Deep, cold water keeps some of them in good shape for a long time. The Titanic is about 2.4 miles down, and tiny bacteria are slowly eating it.",
+  terms:T2(["Sonar","A way of mapping the seafloor by sending out sound and timing the echoes."],["Artificial reef","A human-made structure, like a sunken ship, that sea life moves into and grows on."],["Sonar","Using sound echoes to find things underwater."],["Shipwreck","A ship that sank and now rests on the bottom."]),
+  wow:"In 2022, explorers found the ship Endurance, which sank in Antarctica in 1915, almost perfectly preserved about 10,000 feet down.",
+  diag:"How sonar finds a wreck. A ship sends sound pulses down, they bounce off the seafloor and the wreck, and the time each echo takes to come back shows how deep and how big things are." }
+};
+
+Object.assign(FIND, {
+nebula: [["🏛️","The Pillars of Creation","The Pillars of Creation, in the Eagle Nebula about 6,500 light-years away, are towers of gas and dust about 4 light-years tall where new stars are forming."],["🦀","The Crab Nebula","The Crab Nebula is the leftover cloud from a star that exploded. Astronomers in China recorded the explosion in 1054, and it could be seen in daylight for weeks."],["💍","The Ring Nebula","The Ring Nebula is a glowing shell of gas puffed off by a dying star. Our Sun is expected to make something like it in about 5 billion years."],["🐴","The Horsehead Nebula","The Horsehead Nebula is a dark cloud of dust shaped like a horse's head, outlined against glowing gas behind it."],["🔥","A baby star","A protostar is a star still forming. It glows from the heat of gas falling onto it, long before nuclear fusion switches on in its core."],["🌈","Nebula colors","Nebula colors come from glowing gases: hydrogen shines red, and oxygen often shines green or blue."],["🧪","Star stuff","The carbon in your body and the oxygen you breathe were made inside stars that lived and died before the Sun was born."],["🔭","Webb's infrared eyes","The James Webb Space Telescope sees infrared light, which passes through dust, so it can peer inside nebulas at stars hidden from ordinary telescopes."]],
+exo: [["🔥","A hot Jupiter","Some giant gas planets orbit closer to their star than Mercury is to our Sun, circling it in just a few days. Astronomers call them hot Jupiters."],["🌍","A super-Earth","Super-Earths are planets bigger than Earth but smaller than Neptune. Our solar system doesn't have one, but they're among the most common planets in the galaxy."],["7️⃣","The TRAPPIST-1 system","TRAPPIST-1, about 40 light-years away, has seven Earth-size planets. Several sit in the zone where liquid water might be possible."],["🛰️","The Kepler telescope","NASA's Kepler space telescope found more than 2,600 confirmed planets by watching for tiny dips in starlight."],["🧭","A rogue planet","Some planets don't orbit any star at all. These rogue planets drift through the galaxy alone in the dark."],["☁️","Reading a planet's air","The James Webb telescope can read starlight passing through an exoplanet's atmosphere, spotting gases like water vapor and carbon dioxide."],["🌗","A tidally locked world","Many close-in exoplanets always face their star with the same side, so one half has endless day and the other endless night."],["🏆","The first discovery","In 1995, astronomers found 51 Pegasi b, the first exoplanet discovered around a Sun-like star. The discovery won the 2019 Nobel Prize in Physics."]],
+pluto: [["❤️","Pluto's heart","Pluto's heart-shaped plain is a giant glacier of frozen nitrogen about 600 miles (1,000 km) wide."],["🏔️","Ice mountains","Pluto's mountains are made of water ice, frozen so hard it acts like rock, and some rise about 11,000 feet."],["🌑","Charon","Charon is so big compared to Pluto that the two always face each other, locked in place."],["🚀","New Horizons","New Horizons traveled about 9 years and 3 billion miles to reach Pluto in 2015, flying by at about 31,000 mph."],["⛄","Arrokoth","In 2019, New Horizons flew past Arrokoth, a snowman-shaped space rock, the most distant object ever explored up close."],["🔵","Blue skies","Pluto has a thin atmosphere with layers of haze that scatter sunlight and glow blue."],["🪨","Eris","The dwarf planet Eris, out beyond Pluto, is almost the same size and slightly heavier. Its discovery in 2005 helped spark the debate about what counts as a planet."],["🌨️","Falling frost","As Pluto moves farther from the Sun in its long orbit, parts of its thin atmosphere may freeze and fall as frost."]],
+saturn: [["🌫️","Titan","Titan, Saturn's biggest moon, is larger than the planet Mercury and has lakes and seas of liquid methane."],["⛲","Enceladus","Enceladus shoots jets of water vapor and ice from cracks near its south pole, fed by a salty ocean under its icy crust."],["⬡","The hexagon","A six-sided jet stream swirls around Saturn's north pole. Each side of the hexagon is wider than Earth."],["🛰️","Cassini","The Cassini spacecraft ended its mission in 2017 by diving into Saturn on purpose, so it could never crash into a moon that might have life."],["🌓","Iapetus","Saturn's moon Iapetus is two-toned: one side is dark as coal, the other bright as snow."],["⚫","The Cassini Division","The Cassini Division is a gap in Saturn's rings about 3,000 miles wide, cleared partly by the pull of the moon Mimas."],["⏳","Young rings?","Some scientists think Saturn's rings may be much younger than the planet, perhaps a few hundred million years old. The debate isn't settled."],["💨","Super winds","Winds near Saturn's equator can reach about 1,100 mph (1,800 km/h)."]],
+jupiter: [["🌋","Io","Io, one of Jupiter's moons, has hundreds of active volcanoes, some shooting lava fountains miles high."],["🧊","Europa","Europa has an icy shell over a salty ocean that may hold twice as much water as all of Earth's oceans. NASA's Europa Clipper is on its way to study it."],["🌕","Ganymede","Ganymede is the largest moon in the solar system, bigger than the planet Mercury, and the only moon known to make its own magnetic field."],["🔭","Galileo's discovery","In 1610, Galileo spotted Jupiter's four biggest moons with a homemade telescope, showing that not everything in the sky circles Earth."],["🛰️","Juno","NASA's Juno spacecraft has orbited Jupiter since 2016, flying over its poles and photographing giant swirling cyclones there."],["⚡","Jupiter lightning","Juno has spotted lightning flashing in Jupiter's clouds, including near its poles."],["🛡️","Cosmic bodyguard?","Jupiter's strong gravity flings away or captures many comets and asteroids. Scientists still debate whether that protects Earth or sends more our way."],["💥","A comet crash","In 1994, pieces of Comet Shoemaker-Levy 9 slammed into Jupiter, leaving dark scars bigger than Earth."]],
+mars: [["🤖","Perseverance","Perseverance landed in Jezero Crater in 2021 to search for signs of ancient life, in a spot that was once a lake."],["🚁","Ingenuity","Ingenuity, a small helicopter that rode along with Perseverance, made the first powered flight on another planet in 2021 and flew 72 times."],["🌪️","Dust storms","Some Mars dust storms grow so big they cover the whole planet for weeks."],["🥔","Phobos and Deimos","Mars has two tiny, potato-shaped moons. Phobos is slowly spiraling inward and may break apart in tens of millions of years."],["🧊","Polar ice caps","Mars has ice caps at both poles, made of water ice topped in winter with frozen carbon dioxide."],["🏞️","Valles Marineris","The canyon Valles Marineris is about 2,500 miles long and up to 4 miles deep, dwarfing the Grand Canyon."],["☄️","Mars on Earth","Scientists have found more than 300 meteorites on Earth that came from Mars, blasted off by ancient impacts."],["🌡️","Thin, cold air","Mars' air is about 100 times thinner than Earth's and mostly carbon dioxide. Average temperatures hover around -80°F (-60°C)."]],
+glacier: [["🧊","An iceberg","Icebergs are chunks of glaciers that break off into the sea. About 90% of an iceberg is hidden underwater."],["🫧","Ancient air","Bubbles trapped in Antarctic ice hold air from long ago. Ice cores give scientists a record of Earth's climate going back about 800,000 years."],["🪨","A boulder hitchhiker","Glaciers carry giant boulders long distances and drop them as they melt. These out-of-place rocks are called erratics."],["🏞️","A U-shaped valley","Rivers carve V-shaped valleys, but glaciers scrape out wide U-shaped ones, like Yosemite Valley."],["🌊","Sea level","If all of Antarctica's ice melted, global sea level would rise by about 190 feet (58 m)."],["🕳️","Crevasses","Crevasses are deep cracks that open as a glacier moves and stretches. Some are more than 100 feet deep."],["🗽","The last ice age","About 20,000 years ago, ice sheets covered much of North America, reaching as far south as where New York City is today."],["🍉","Watermelon snow","Some snow on glaciers turns pink, called watermelon snow, because of tiny algae living in it."]],
+rainforest: [["🦥","A sloth","Sloths move so slowly that algae grows in their fur, giving them a green tint that helps them hide."],["🐸","A poison dart frog","The bright colors of poison dart frogs warn predators away. Their skin toxins come from the insects they eat."],["🦜","A macaw","Macaws eat clay from riverbanks, which may help them get salt their diet lacks."],["🌺","The corpse flower","The giant corpse flower blooms only once every several years and smells like rotting meat, which draws the insects that pollinate it."],["🐆","A jaguar","Jaguars have one of the strongest bites of any big cat, strong enough to crack a turtle shell."],["💧","Flying rivers","Water vapor from Amazon trees forms flying rivers in the sky that carry rain far across South America."],["🍫","Chocolate","Chocolate comes from the seeds of the cacao tree, which first grew in South American rainforests."],["💊","Medicine plants","Many medicines come from rainforest plants, such as quinine from cinchona bark, long used to treat malaria."]],
+desert: [["🌵","A saguaro cactus","A saguaro cactus can soak up hundreds of gallons of water after a big rain, swelling its pleated stem like an accordion."],["🐪","A camel","A camel's hump stores fat, not water. A thirsty camel can drink about 30 gallons in about 13 minutes."],["🦂","A scorpion","Scorpions glow blue-green under ultraviolet light, and scientists still aren't sure why."],["🎶","Singing dunes","Some sand dunes make a deep booming hum when sand slides down their faces."],["🌙","Freezing nights","In the Sahara, temperatures can drop below freezing at night, even after a hot day."],["🦊","A fennec fox","The fennec fox's huge ears help it hear prey underground and give off body heat to stay cool."],["💧","The driest place","Parts of Chile's Atacama Desert are so dry that some weather stations there have never recorded rain."],["🌸","A superbloom","After rare heavy rains, deserts can burst into wildflowers almost overnight, called a superbloom."]],
+geyser: [["🌈","A rainbow hot spring","Grand Prismatic Spring, the largest hot spring in the US, is ringed with orange, yellow and green bands made by microbes."],["🧬","A tiny hero","An enzyme from a Yellowstone hot-spring microbe, Thermus aquaticus, helped make modern DNA testing possible."],["🇮🇸","The original Geysir","The word geyser comes from Geysir, a hot spring in Iceland. Its name comes from an Icelandic word meaning to gush."],["🐒","Snow monkeys","In Japan, snow monkeys warm up in volcanic hot springs during freezing winters."],["🟤","Mud pots","Mud pots are hot springs with so little water that they bubble and burp like thick boiling oatmeal."],["⚡","Power from heat","Iceland gets about a quarter to a third of its electricity, and most of its home heating, from underground heat."],["🦬","Bison in winter","Bison in Yellowstone gather near hot springs in winter, where the ground is warmer and the snow is thinner."],["📏","Steamboat Geyser","Steamboat Geyser's big eruptions are unpredictable: sometimes days apart, sometimes years."]],
+canyon: [["🌊","Flash floods","In slot canyons, a storm miles away can send a wall of water rushing through with little warning."],["🦅","California condors","California condors, once down to just 27 birds, soar over the Grand Canyon again thanks to a recovery program."],["🗿","Hoodoos","Hoodoos are tall, skinny rock spires carved by frost and rain, with harder rock caps protecting them."],["🌉","A natural arch","Natural arches form when water, ice and wind wear holes through thin rock walls."],["🐚","Fossils in the walls","The Grand Canyon's walls hold fossils of ancient sea life, like shells and corals, from times the area was under water."],["🌀","Slot canyons","Slot canyons can be just a few feet wide but more than 100 feet deep, carved by rushing water."],["⏱️","A slow carver","On average, a river might cut down only about the thickness of a few sheets of paper a year. Over millions of years, that adds up to a mile."],["🌡️","A hot bottom","The bottom of the Grand Canyon can be about 20°F hotter than the rim, because it's so much lower."]],
+fault: [["📈","A seismometer","A seismometer records the ground's shaking as wiggly lines called a seismogram."],["🌊","A tsunami","Big undersea earthquakes can lift the seafloor and push up tsunami waves that cross whole oceans at jetliner speed."],["📱","Earthquake alerts","Some phones can get earthquake warnings seconds before the shaking arrives, because the alert travels faster than the waves."],["🔔","P and S waves","Fast P waves arrive first and push and pull the ground; slower S waves follow, shaking it side to side."],["🫠","Liquefaction","Strong shaking can make wet, sandy ground act like a liquid, so buildings can tip or sink."],["🏗️","Quake-proof buildings","Some buildings sit on rubber and steel pads called base isolators that let the ground move beneath them."],["🔥","The Ring of Fire","About 80% of the world's largest earthquakes happen around the Pacific Ocean's Ring of Fire."],["🐕","Animal alarms?","People have long reported animals acting strangely before quakes, but scientists haven't found a reliable way to use animals to predict them."]],
+tide: [["⭐","A sea star","Many sea stars can regrow a lost arm, and a few kinds can grow a whole new body from one arm."],["🦀","A hermit crab","Hermit crabs move into empty snail shells and trade up to bigger ones as they grow."],["🌸","A sea anemone","Sea anemones look like flowers but are animals that sting prey with their tentacles."],["🐌","A limpet","Limpets clamp onto rocks so tightly that waves can't pull them off, and many return to the same spot every low tide."],["🦔","A sea urchin","Sea urchins move on hundreds of tiny tube feet and scrape algae with a five-toothed mouth."],["🐚","Mussels","Mussels anchor themselves with strong threads, and scientists study their natural glue to make waterproof adhesives."],["🌕","Spring tides","The biggest tides, called spring tides, happen around the full and new Moon, when the Sun and Moon line up."],["🐙","A tide pool octopus","Small octopuses sometimes hide in tide pools, squeezing through any gap bigger than their beak."]],
+polar: [["🐧","An emperor penguin","Emperor penguin dads balance the egg on their feet and keep it warm through the Antarctic winter, eating nothing for about two months."],["🐻‍❄️","A polar bear","Polar bears hunt seals from the sea ice. Their fur looks white, but the skin underneath is black."],["🦭","A Weddell seal","Weddell seals use their teeth to keep breathing holes open in the ice."],["🦄","A narwhal","A narwhal's tusk is actually a long tooth that can grow about 10 feet long."],["🦐","Krill swarms","Antarctic krill are only about 2 inches long, but their swarms can stretch for miles."],["🚢","The Titanic's iceberg","The iceberg that sank the Titanic in 1912 had probably drifted south from Greenland."],["🐟","Antifreeze fish","Some Antarctic fish have natural antifreeze proteins in their blood that keep them from freezing."],["❄️","A giant iceberg","An iceberg called B-15 broke off Antarctica in 2000 and was bigger than the state of Delaware."]],
+kelp: [["🦦","A sea otter","Sea otters use rocks as tools to crack open shellfish, often balancing them on their bellies."],["🦔","Sea urchins","Without enough predators, sea urchins can eat whole kelp forests, leaving bare urchin barrens."],["🐟","A garibaldi","The bright orange garibaldi is California's state marine fish, and males guard their nests fiercely."],["🦭","A harbor seal","Harbor seals hunt fish in kelp forests and can hold their breath for up to about 30 minutes."],["🍦","Kelp in ice cream","A substance from kelp called algin is used to thicken foods like ice cream and salad dressing."],["🎈","Gas floats","Kelp's gas-filled bulbs act like little balloons, holding the blades up toward the sunlight."],["🌡️","Warming water","Kelp forests need cool water, and marine heat waves have wiped out large areas along some coasts."],["🌊","Calming waves","Thick kelp forests can soften waves before they reach the shore."]],
+coral: [["🐠","A parrotfish","Some parrotfish wrap themselves in a bubble of mucus at night, which may hide their scent from predators."],["🐡","A pufferfish","A pufferfish can gulp water to swell into a spiky ball too big for most predators to swallow."],["🦐","A cleaner shrimp","Cleaner shrimp set up cleaning stations where fish line up to have parasites picked off."],["🐢","A hawksbill turtle","Hawksbill turtles eat sponges, helping corals compete for space on the reef."],["🌕","Coral spawning","Many corals release eggs all at once on a few nights after a full moon, filling the water like an upside-down snowstorm."],["🦈","A reef shark","Whitetip reef sharks rest in caves by day and hunt at night, slipping into cracks after prey."],["🐙","A mimic octopus","The mimic octopus can copy the shapes and moves of other animals, like lionfish and sea snakes."],["⏳","An ancient reef","The Great Barrier Reef we see today began growing after the last ice age, building on older reefs underneath."]],
+seamount: [["🪸","Ancient deep corals","Some deep-sea corals on seamounts grow without sunlight and can live for thousands of years."],["🐟","Orange roughy","Orange roughy gather around seamounts and can live for more than 100 years."],["🦈","Hammerhead sharks","Hammerhead sharks school around some seamounts, possibly using magnetic patterns in the rock to navigate."],["🏝️","A flat-top guyot","Guyots are seamounts with flat tops, worn down by waves when they once reached the surface, before they sank."],["🗺️","Mapping by satellite","Satellites can spot seamounts by measuring tiny bumps in the sea surface caused by the mountains' gravity."],["🌱","A growing island","Kamaʻehuakanaloa, an underwater volcano off Hawaii, is growing and may rise above the sea as a new island in tens of thousands of years."],["🐋","Whale rest stops","Whales and other long-distance travelers may use seamounts as feeding stops on their migrations."],["🌋","An undersea blast","In 2022, the underwater volcano Hunga Tonga-Hunga Haʻapai erupted with a blast heard as far away as Alaska."]],
+shipwreck: [["🧊","Rusticles","Rusticles on the Titanic are made by bacteria that eat iron. Some scientists think parts of the wreck could collapse within decades."],["🔊","Side-scan sonar","Side-scan sonar sweeps sound across the seafloor, building images of wrecks in the dark."],["🐙","Wreck residents","Octopuses, eels and fish move into wrecks within months, turning them into busy reefs."],["⚓","Ancient wrecks","Some of the oldest known shipwrecks are more than 3,000 years old, found in the Mediterranean Sea."],["⚙️","The Antikythera mechanism","A 2,000-year-old wreck in Greece held the Antikythera mechanism, a gear-driven device used to predict eclipses and planet positions."],["🪵","Black Sea time capsules","Deep in the Black Sea there's almost no oxygen, so ancient wooden ships survive with masts and ropes still intact."],["🤖","Robot explorers","Robot subs can dive to wrecks for hours, sending live video to scientists on the ship above."],["💰","A treasure ship","The Spanish galleon San José sank off Colombia in 1708 carrying gold and silver, and was found in 2015."]]
+});
+Object.assign(ZOOM, {
+nebula: ["Zooming into the glowing gas", "Closest view: a dark knot of dust where a new star is forming"],
+exo: ["Zooming in on a distant star", "Closest view: a planet's shadow crossing the star's face"],
+pluto: ["Zooming in on Pluto's heart", "Closest view: icy plains broken into giant cells by slow churning"],
+saturn: ["Zooming in on the rings", "Closest view: countless chunks of ice, from dust to boulders"],
+jupiter: ["Zooming in on the cloud bands", "Closest view: the Great Red Spot, a storm wider than Earth"],
+mars: ["Zooming in on the red dust", "Closest view: rocks and sand dunes, like a desert on Earth"],
+glacier: ["Zooming in on the glacier's edge", "Closest view: layers of ice, each one a year of snow"],
+rainforest: ["Zooming into the canopy", "Closest view: a leaf with a pointed drip tip that sheds rain fast"],
+desert: ["Zooming in on a sand dune", "Closest view: ripples made by the wind, grain by grain"],
+geyser: ["Zooming in on the vent", "Closest view: water boiling as it rushes up the narrow pipe"],
+canyon: ["Zooming in on the canyon walls", "Closest view: rock layers, each from a different time in Earth's history"],
+fault: ["Zooming in on the fault", "Closest view: rough rock surfaces locked tight, building up stress"],
+tide: ["Zooming into a tide pool", "Closest view: an anemone's tentacles waving in the water"],
+polar: ["Zooming in on the iceberg", "Closest view: the giant hidden part below the waterline"],
+kelp: ["Zooming in on a kelp strand", "Closest view: a gas-filled bulb holding the blade up"],
+coral: ["Zooming in on a coral", "Closest view: tiny polyps with waving tentacles"],
+seamount: ["Zooming in on the seamount's slope", "Closest view: corals and sponges catching food from the current"],
+shipwreck: ["Zooming in on the wreck", "Closest view: rusticles hanging like icicles from the hull"]
+});
+["nebula","exo","pluto","saturn","jupiter","mars"].forEach(k => WINDOW[k] = ["ship", "🚀 Spaceship window"]);
+["glacier","rainforest","desert","geyser","canyon"].forEach(k => WINDOW[k] = ["rover", "🚙 Rover windshield"]);
+WINDOW.fault = ["drill", "🔩 Drill pod window"];
+["tide","polar","kelp","coral","seamount","shipwreck"].forEach(k => WINDOW[k] = ["sub", "⚓ Submarine porthole"]);
+Object.assign(SHADE, { nebula:"#0a0618", exo:"#050819", pluto:"#0a0d1a", saturn:"#0e0d16", jupiter:"#120c08", mars:"#1c0b06",
+  glacier:"#10283d", rainforest:"#0b2214", desert:"#2a1a0a", geyser:"#1a1f24", canyon:"#2a140a", fault:"#1a120c",
+  tide:"#0c3550", polar:"#0e2f4a", kelp:"#09323a", coral:"#0a4166", seamount:"#062042", shipwreck:"#03101e" });
+
+// The full pools, in order from the top down (each visit picks 6 at random and keeps this order)
+const POOL = {
+  space: [TOP[0], SPACE2.nebula, SPACE2.exo, SPACE2.pluto, SPACE2.saturn, SPACE2.jupiter, SPACE2.mars, TOP[1], TOP[2], TOP[3], TOP[4], TOP[5]],
+  earth: [LAND[0], EARTH2.glacier, EARTH2.rainforest, EARTH2.desert, LAND[1], EARTH2.geyser, EARTH2.canyon, LAND[2], EARTH2.fault, LAND[3], LAND[4], LAND[5]],
+  sea: [SEA2.tide, SEA2.polar, SEA2.kelp, SEA2.coral, SEA[0], SEA[1], SEA2.seamount, SEA[2], SEA[3], SEA2.shipwreck, SEA[4], SEA[5]]
+};
+
 // ---------- THE DIAGRAMS (hand-drawn SVG, matched to each stop's copy) ----------
 const C = { bg:"#0a1730", ink:"#e8f0ff", dim:"#9fb3d6", gold:"#F2B33D", cyan:"#4cc9f0", red:"#ff6b5a", green:"#59d38c", line:"#2b4a7a" };
 const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" fill="${o.c || C.ink}" font-size="${o.s || 14}" font-weight="${o.w || 700}" text-anchor="${o.a || "middle"}" font-family="Nunito,system-ui,sans-serif">${s}</text>`;
@@ -903,6 +1090,179 @@ trench() {
 }
 };
 
+// ---------- DIAGRAMS FOR THE 18 NEW STOPS ----------
+Object.assign(DIAG, {
+nebula() {
+  const st = (x, lab, inner) => `<g>${inner}</g>${T(x, 300, lab, { s: 13 })}`;
+  return SVG(`${T(320, 30, "How a star is born", { s: 17 })}
+  ${st(90, "1. Gas cloud", `<ellipse cx="90" cy="180" rx="60" ry="40" fill="#7a5cff" opacity=".35"/><ellipse cx="80" cy="170" rx="35" ry="22" fill="#ff7ab0" opacity=".3"/>`)}
+  ${st(240, "2. Clump collapses", `<circle cx="240" cy="180" r="38" fill="#ff7ab0" opacity=".3"/><circle cx="240" cy="180" r="16" fill="#ffb37a" opacity=".7"/>`)}
+  ${st(400, "3. Protostar + disk", `<ellipse cx="400" cy="180" rx="60" ry="12" fill="#d9a77a" opacity=".6"/><circle cx="400" cy="180" r="14" fill="#ffd27a"/>`)}
+  ${st(560, "4. A new star", `<circle cx="560" cy="180" r="36" fill="url(#glow)"/><circle cx="560" cy="180" r="16" fill="#fff6d0"/><circle cx="610" cy="185" r="4" fill="${C.cyan}"/>`)}
+  ${[150, 310, 470].map(x => `<line x1="${x}" y1="180" x2="${x + 30}" y2="180" stroke="${C.gold}" stroke-width="2.5" marker-end="url(#ar)"/>`).join("")}
+  ${T(320, 340, "Leftover disk material can clump into planets", { s: 12, c: C.dim })}`);
+},
+exo() {
+  const pts = []; for (let x = 60; x <= 580; x += 10) { const dip = x > 270 && x < 370 ? 22 : 0; pts.push(`${x},${290 + dip}`); }
+  return SVG(`${T(320, 30, "Finding a planet by the dip in starlight", { s: 17 })}
+  <circle cx="320" cy="140" r="70" fill="url(#glow)"/><circle cx="320" cy="140" r="48" fill="#ffd27a"/>
+  <circle cx="320" cy="140" r="11" fill="#14213d"/><line x1="200" y1="140" x2="300" y2="140" stroke="${C.dim}" stroke-dasharray="4 5"/>
+  <line x1="340" y1="140" x2="440" y2="140" stroke="${C.dim}" stroke-dasharray="4 5" marker-end="url(#ar)"/>${T(470, 135, "Planet passes in front", { s: 12, c: C.gold, a: "start" })}
+  ${T(60, 255, "Star brightness", { s: 12, a: "start", c: C.dim })}<polyline points="${pts.join(" ")}" fill="none" stroke="${C.cyan}" stroke-width="3"/>
+  ${T(320, 340, "The dip repeats every orbit", { s: 12, c: C.cyan })}`);
+},
+pluto() {
+  return SVG(`${T(320, 30, "Pluto's stretched, tilted orbit", { s: 17 })}
+  <ellipse cx="320" cy="190" rx="250" ry="110" fill="none" stroke="#9fb3d6" stroke-opacity=".25" stroke-width="34"/>
+  ${T(560, 320, "Kuiper Belt", { s: 12, c: C.dim, a: "end" })}
+  <circle cx="320" cy="190" r="10" fill="#ffd27a"/>${T(320, 175, "Sun", { s: 11 })}
+  <circle cx="320" cy="190" r="140" fill="none" stroke="#5b7cff" stroke-width="2"/>${T(460, 195, "Neptune", { s: 12, c: "#8fa4ff", a: "start" })}
+  <ellipse cx="350" cy="185" rx="200" ry="120" fill="none" stroke="${C.gold}" stroke-width="2" stroke-dasharray="7 5" transform="rotate(-12 350 185)"/>
+  <circle cx="160" cy="232" r="6" fill="#e8d9c8"/>${T(150, 258, "Pluto", { s: 12, c: C.gold })}
+  ${T(320, 350, "One lap takes Pluto 248 years", { s: 12, c: C.dim })}`);
+},
+saturn() {
+  return SVG(`${T(320, 30, "Saturn and its rings, with Earth to scale", { s: 17 })}
+  <ellipse cx="300" cy="190" rx="250" ry="58" fill="none" stroke="#d8c39a" stroke-width="26" opacity=".7"/>
+  <ellipse cx="300" cy="190" rx="205" ry="47" fill="none" stroke="#efe0b8" stroke-width="30" opacity=".85"/>
+  <circle cx="300" cy="190" r="100" fill="#e2c48a"/>${[150, 170, 205, 230].map(y => `<path d="M${300 - Math.sqrt(10000 - (y - 190) ** 2)},${y} L${300 + Math.sqrt(10000 - (y - 190) ** 2)},${y}" stroke="#c9a66b" stroke-width="7"/>`).join("")}
+  <path d="M50,190 A250,58 0 0 0 550,190" fill="none" stroke="#d8c39a" stroke-width="26" opacity=".7"/><path d="M95,190 A205,47 0 0 0 505,190" fill="none" stroke="#efe0b8" stroke-width="30" opacity=".9"/>
+  <line x1="530" y1="140" x2="590" y2="100" stroke="${C.ink}"/>${T(592, 95, "A ring", { s: 12, a: "start" })}
+  <line x1="480" y1="215" x2="520" y2="270" stroke="${C.gold}"/>${T(470, 285, "Cassini Division (gap)", { s: 11, a: "start", c: C.gold })}
+  <circle cx="600" cy="300" r="11" fill="#4cc9f0"/>${T(600, 330, "Earth", { s: 12 })}`);
+},
+jupiter() {
+  let bands = ""; [[120, "#c99a6b"], [150, "#e8d0aa"], [175, "#b07a52"], [205, "#efdcbc"], [235, "#b98a5e"], [262, "#e2c7a0"]].forEach(([y, c]) => bands += `<rect x="150" y="${y - 12}" width="300" height="24" fill="${c}"/>`);
+  return SVG(`${T(320, 30, "Jupiter, with Earth to scale", { s: 17 })}
+  <defs><clipPath id="jc"><circle cx="300" cy="190" r="130"/></clipPath></defs>
+  <g clip-path="url(#jc)"><rect x="150" y="50" width="300" height="300" fill="#d9b48a"/>${bands}<ellipse cx="350" cy="232" rx="30" ry="15" fill="#c0503a"/></g>
+  <line x1="378" y1="232" x2="480" y2="270" stroke="${C.ink}"/>${T(484, 274, "Great Red Spot", { s: 12, a: "start", c: C.gold })}
+  <circle cx="520" cy="110" r="12" fill="#4cc9f0"/>${T(520, 90, "Earth", { s: 12 })}
+  ${["Io", "Europa", "Ganymede", "Callisto"].map((n, i) => `<circle cx="${110 + i * 140}" cy="345" r="${[7, 6, 10, 9][i]}" fill="${["#e8c55a", "#d8cfc0", "#9b8f84", "#6f655d"][i]}"/>` + T(130 + i * 140, 349, n, { s: 11, a: "start" })).join("")}`, 370);
+},
+mars() {
+  return SVG(`${T(320, 30, "Why the trip to Mars changes length", { s: 17 })}
+  <circle cx="320" cy="190" r="14" fill="#ffd27a"/>${T(320, 222, "Sun", { s: 12 })}
+  <circle cx="320" cy="190" r="80" fill="none" stroke="${C.line}" stroke-dasharray="4 5"/><circle cx="320" cy="190" r="140" fill="none" stroke="${C.line}" stroke-dasharray="4 5"/>
+  <circle cx="400" cy="190" r="8" fill="#4cc9f0"/><circle cx="460" cy="190" r="7" fill="#e06b4a"/>
+  <line x1="408" y1="182" x2="452" y2="182" stroke="${C.green}" stroke-width="2"/>${T(430, 170, "Closest: ~34 million mi", { s: 11, c: C.green })}
+  <circle cx="240" cy="190" r="8" fill="#4cc9f0"/>  <path d="M240,190 Q320,300 470,195" fill="none" stroke="${C.red}" stroke-width="2" stroke-dasharray="6 4"/>${T(330, 300, "Opposite sides: ~250 million mi", { s: 11, c: C.red })}
+  ${T(110, 170, "Earth", { s: 11, c: C.cyan })}<line x1="130" y1="172" x2="232" y2="188" stroke="${C.cyan}" stroke-opacity=".6"/>
+  ${T(320, 352, "Earth laps the Sun about twice for each Mars year", { s: 12, c: C.dim })}`);
+},
+glacier() {
+  return SVG(`${T(320, 30, "How a glacier works", { s: 17 })}
+  <path d="M0,330 L0,90 L180,110 L400,220 L520,280 L640,300 L640,330 Z" fill="#5b5048"/>
+  <path d="M20,92 L180,108 L400,212 L500,262 L470,290 L380,240 L170,140 L20,120 Z" fill="#d8eefc"/>
+  ${[0, 1, 2, 3].map(i => `<line x1="${60 + i * 30}" y1="70" x2="${56 + i * 30}" y2="86" stroke="#fff" stroke-width="2.5"/>`).join("")}${T(110, 60, "Snow piles up", { s: 12, c: "#fff" })}
+  <line x1="200" y1="150" x2="380" y2="230" stroke="${C.cyan}" stroke-width="3" marker-end="url(#arc)"/>${T(330, 260, "Ice flows downhill", { s: 12, c: C.cyan })}
+  ${[240, 290].map(x => `<path d="M${x},${148 + (x - 200) * .42} l6,14 l6,-14" fill="none" stroke="#5a7a95" stroke-width="2"/>`).join("")}${T(255, 210, "Crevasses", { s: 11, c: C.dim })}
+  <rect x="535" y="268" width="40" height="22" fill="#d8eefc"/><rect x="500" y="288" width="140" height="42" fill="#1f7fc4" opacity=".8"/>${T(570, 320, "Icebergs break off", { s: 12 })}
+  <circle cx="455" cy="292" r="7" fill="#8a7a6a"/><circle cx="440" cy="296" r="5" fill="#8a7a6a"/>${T(430, 316, "Rock carried along", { s: 11, c: C.dim, a: "end" })}`);
+},
+rainforest() {
+  const L = [["Emergent layer", "up to 200 ft", 70, "#3f7d3a"], ["Canopy", "60 to 150 ft: most of the life", 135, "#2f6a2e"], ["Understory", "shady, under 60 ft", 205, "#24522a"], ["Forest floor", "dark and damp: about 2% of the light", 270, "#3a2a1c"]];
+  let s = ""; L.forEach(([n, d, y, c]) => { s += `<rect x="30" y="${y}" width="580" height="60" fill="${c}"/>` + T(50, y + 27, n, { a: "start", s: 15 }) + T(50, y + 46, d, { a: "start", s: 12, c: "#cfe6cf" }); });
+  return SVG(`${T(320, 34, "The layers of a rainforest", { s: 17 })}${s}
+  <circle cx="520" cy="100" r="30" fill="#4a8f44"/><rect x="516" y="100" width="8" height="200" fill="#5a3d26"/>
+  <circle cx="440" cy="150" r="26" fill="#3d7f3a"/><circle cx="470" cy="160" r="22" fill="#3d7f3a"/><rect x="452" y="160" width="7" height="140" fill="#5a3d26"/>`);
+},
+desert() {
+  return SVG(`${T(320, 30, "How mountains make a desert", { s: 17 })}
+  <path d="M0,320 L220,320 L320,120 L420,320 L640,320 L640,360 L0,360 Z" fill="#6a5a4a"/><path d="M300,160 L320,120 L340,160 Z" fill="#fff"/>
+  <rect x="0" y="300" width="160" height="60" fill="#1f7fc4"/>${T(80, 340, "Ocean", { s: 13 })}
+  <path d="M440,320 q30,-20 60,0 q30,-20 60,0 q30,-20 60,0 L640,360 L440,360 Z" fill="#e0b46a"/>${T(540, 345, "Desert", { s: 14, c: "#3a2a10" })}
+  <path d="M120,260 Q230,200 290,130" fill="none" stroke="${C.cyan}" stroke-width="3" marker-end="url(#arc)"/>${T(150, 225, "Moist air rises", { s: 12, c: C.cyan })}
+  <g fill="#dfe8f5"><circle cx="250" cy="110" r="20"/><circle cx="275" cy="100" r="24"/><circle cx="300" cy="112" r="18"/></g>
+  ${[0, 1, 2, 3].map(i => `<line x1="${245 + i * 14}" y1="140" x2="${240 + i * 14}" y2="158" stroke="${C.cyan}" stroke-width="2.5"/>`).join("")}${T(180, 150, "Rain falls here", { s: 12, c: C.cyan, a: "end" })}
+  <path d="M350,130 Q420,190 500,260" fill="none" stroke="${C.gold}" stroke-width="3" marker-end="url(#ar)"/>${T(470, 180, "Dry air sinks", { s: 12, c: C.gold, a: "start" })}`);
+},
+geyser() {
+  return SVG(`${T(320, 30, "Inside a geyser", { s: 17 })}
+  <rect x="0" y="120" width="640" height="240" fill="#5a4a3e"/><ellipse cx="320" cy="345" rx="200" ry="26" fill="${C.red}"/>${T(320, 350, "Hot rock above magma", { s: 13 })}
+  <path d="M310,120 L310,190 Q260,230 300,280 L340,280 Q380,230 330,190 L330,120 Z" fill="#1f7fc4"/>${T(395, 245, "Superheated water", { s: 12, a: "start", c: C.cyan })}
+  ${T(345, 160, "Narrow pipe", { s: 12, a: "start" })}
+  <path d="M120,120 L160,200 L270,250" fill="none" stroke="${C.cyan}" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arc)"/>${T(40, 150, "Rain and snowmelt", { s: 12, c: C.cyan, a: "start" })}${T(40, 166, "seep down", { s: 12, c: C.cyan, a: "start" })}
+  <path d="M320,118 Q300,70 290,48 M320,118 Q320,60 320,40 M320,118 Q345,70 352,48" fill="none" stroke="#e8f4ff" stroke-width="8" stroke-linecap="round"/>
+  <g fill="#e8f4ff" opacity=".7"><circle cx="300" cy="44" r="12"/><circle cx="322" cy="36" r="14"/><circle cx="345" cy="44" r="12"/></g>${T(380, 60, "Eruption!", { s: 13, a: "start", c: C.gold })}`);
+},
+canyon() {
+  const cols = ["#c96f3d", "#e0a066", "#a85a35", "#d88b52", "#8a4a2c", "#5a3a3a"];
+  let s = ""; cols.forEach((c, i) => { const y = 90 + i * 40; s += `<path d="M0,${y} L${230 + i * 12},${y} L${230 + i * 12},${y + 40} L0,${y + 40} Z" fill="${c}"/><path d="M640,${y} L${410 - i * 12},${y} L${410 - i * 12},${y + 40} L640,${y + 40} Z" fill="${c}"/>`; });
+  return SVG(`${T(320, 30, "How a river carves a canyon", { s: 17 })}${s}
+  <rect x="290" y="320" width="60" height="18" fill="#1f7fc4"/>${T(320, 356, "River cuts down", { s: 12, c: C.cyan })}
+  <line x1="320" y1="120" x2="320" y2="300" stroke="${C.cyan}" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arc)"/>
+  ${T(110, 80, "Youngest layers on top", { s: 12, c: C.gold })}${T(110, 345, "Oldest at the bottom", { s: 12, c: C.gold })}
+  <line x1="600" y1="320" x2="600" y2="100" stroke="${C.gold}" stroke-width="2.5" marker-end="url(#ar)"/>${T(590, 210, "Land rises", { s: 12, c: C.gold, a: "end" })}`);
+},
+fault() {
+  return SVG(`${T(320, 30, "Inside an earthquake", { s: 17 })}
+  <path d="M0,90 L300,90 L360,360 L0,360 Z" fill="#8a7158"/><path d="M300,90 L640,90 L640,360 L360,360 Z" fill="#7a6650"/>
+  <line x1="300" y1="90" x2="360" y2="360" stroke="#2a1a10" stroke-width="4"/>${T(372, 340, "Fault", { s: 13, a: "start" })}
+  <circle cx="338" cy="260" r="7" fill="${C.red}"/>${T(350, 266, "Focus: where the slip starts", { s: 12, a: "start", c: "#ffb199" })}
+  ${[30, 60, 90].map(r => `<circle cx="338" cy="260" r="${r}" fill="none" stroke="${C.gold}" stroke-opacity="${1 - r / 120}" stroke-width="2"/>`).join("")}
+  <line x1="338" y1="90" x2="338" y2="250" stroke="${C.ink}" stroke-dasharray="4 4"/><path d="M328,78 L338,90 L348,78" fill="${C.gold}"/>${T(338, 70, "Epicenter", { s: 13, c: C.gold })}
+  <line x1="150" y1="200" x2="220" y2="200" stroke="${C.cyan}" stroke-width="3" marker-end="url(#arc)"/><line x1="520" y1="215" x2="450" y2="215" stroke="${C.cyan}" stroke-width="3" marker-end="url(#arc)"/><line x1="150" y1="215" x2="150" y2="215"/>
+  ${T(170, 185, "Blocks lock, then slip", { s: 12, c: C.cyan })}`);
+},
+tide() {
+  const Z = [["Splash zone", "only sea spray", 70, "#7a6a5a"], ["High zone", "underwater at high tide", 130, "#5a6a5a"], ["Middle zone", "covered twice a day", 190, "#3f6a6a"], ["Low zone", "dry only at the lowest tides", 250, "#2a5a7a"]];
+  let s = ""; Z.forEach(([n, d, y, c]) => { s += `<rect x="30" y="${y}" width="580" height="60" fill="${c}"/>` + T(50, y + 27, n, { a: "start", s: 15 }) + T(50, y + 46, d, { a: "start", s: 12, c: "#d6e6ee" }); });
+  return SVG(`${T(320, 34, "The zones of a rocky shore", { s: 17 })}${s}
+  <line x1="30" y1="130" x2="610" y2="130" stroke="${C.cyan}" stroke-width="2.5" stroke-dasharray="8 5"/>${T(606, 125, "High tide line", { s: 12, c: C.cyan, a: "end" })}
+  <line x1="30" y1="250" x2="610" y2="250" stroke="${C.gold}" stroke-width="2.5" stroke-dasharray="8 5"/>${T(606, 245, "Low tide line", { s: 12, c: C.gold, a: "end" })}
+  ${T(480, 290, "⭐ 🦀 🐚", { s: 20 })}`);
+},
+polar() {
+  return SVG(`${T(320, 30, "The tip of the iceberg", { s: 17 })}
+  <rect x="0" y="120" width="640" height="240" fill="url(#sea)"/><line x1="0" y1="120" x2="640" y2="120" stroke="#cfe8ff" stroke-width="2"/>
+  <path d="M260,120 L285,70 L320,58 L350,80 L380,120 Z" fill="#f2f8ff"/>
+  <path d="M260,120 L380,120 L460,190 L470,270 L400,340 L250,345 L180,280 L190,190 Z" fill="#cfe6fa" opacity=".85"/>
+  ${T(470, 90, "About 1/10 above water", { s: 13, c: "#fff", a: "start" })}<line x1="465" y1="86" x2="370" y2="92" stroke="#fff"/>
+  ${T(495, 250, "About 9/10", { s: 13, c: C.gold, a: "start" })}${T(495, 268, "hidden below", { s: 13, c: C.gold, a: "start" })}<line x1="490" y1="254" x2="465" y2="250" stroke="${C.gold}"/>
+  ${T(110, 110, "Waterline", { s: 12, c: "#cfe8ff" })}`);
+},
+kelp() {
+  let s = ""; [180, 320, 460].forEach((x, i) => { s += `<path d="M${x},320 C${x - 30},250 ${x + 30},180 ${x},90 C${x - 20},70 ${x + 20},60 ${x + 40},55" fill="none" stroke="#6a8a2a" stroke-width="6"/>`;
+    [260, 200, 140].forEach((y, k) => { s += `<ellipse cx="${x + (k % 2 ? 18 : -18)}" cy="${y}" rx="22" ry="7" fill="#8aa83a" transform="rotate(${k % 2 ? -25 : 25} ${x} ${y})"/><circle cx="${x + (k % 2 ? 6 : -6)}" cy="${y + 4}" r="5" fill="#c9b04a"/>`; }); });
+  return SVG(`${T(320, 30, "The parts of giant kelp", { s: 17 })}
+  <rect x="0" y="45" width="640" height="275" fill="url(#sea)" opacity=".7"/><rect x="0" y="320" width="640" height="40" fill="#4a3f36"/>${s}
+  <ellipse cx="320" cy="322" rx="18" ry="8" fill="#5a4a2a"/>${T(350, 345, "Holdfast grips the rock", { s: 12, a: "start" })}
+  ${T(560, 190, "Gas-filled bulbs", { s: 12, c: "#e8d27a" })}<line x1="510" y1="186" x2="472" y2="200" stroke="#e8d27a"/>
+  ${T(560, 150, "Blades", { s: 12, c: "#bfe07a" })}${T(560, 100, "Canopy at the top", { s: 12 })}
+  ${T(110, 230, "Stipe (stem)", { s: 12 })}<line x1="150" y1="226" x2="175" y2="230" stroke="${C.ink}"/>`);
+},
+coral() {
+  return SVG(`${T(320, 30, "Inside a coral polyp", { s: 17 })}
+  <path d="M220,330 L240,190 L400,190 L420,330 Z" fill="#e8dcc8"/>${T(470, 300, "Limestone cup it builds", { s: 12, a: "start" })}<line x1="465" y1="296" x2="410" y2="300" stroke="${C.ink}"/>
+  <path d="M250,200 Q320,150 390,200 L390,230 Q320,260 250,230 Z" fill="#f29ab0" opacity=".9"/>
+  ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const x = 255 + i * 19; return `<path d="M${x},195 Q${x - 10 + (i % 2) * 20},140 ${x + (i % 2 ? 8 : -8)},100" fill="none" stroke="#f7b8c8" stroke-width="7" stroke-linecap="round"/>`; }).join("")}
+  ${T(470, 120, "Tentacles catch food", { s: 12, a: "start" })}<line x1="465" y1="116" x2="400" y2="130" stroke="${C.ink}"/>
+  ${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${270 + i * 20}" cy="${215 + (i % 2) * 8}" r="4" fill="#8a6a2a"/>`).join("")}
+  ${T(170, 225, "Tiny algae inside", { s: 12, a: "end", c: C.gold })}${T(170, 241, "make food from sunlight", { s: 12, a: "end", c: C.gold })}<line x1="175" y1="228" x2="265" y2="218" stroke="${C.gold}"/>
+  <circle cx="560" cy="60" r="20" fill="#ffd27a"/>`);
+},
+seamount() {
+  return SVG(`${T(320, 30, "Why seamounts are full of life", { s: 17 })}
+  <rect x="0" y="45" width="640" height="300" fill="url(#sea)"/><rect x="0" y="320" width="640" height="40" fill="#3a3229"/>
+  <path d="M140,330 L290,140 L340,130 L500,330 Z" fill="#4a4038"/>${T(320, 120, "Summit", { s: 12 })}
+  <path d="M20,300 L150,300 Q230,260 260,170" fill="none" stroke="${C.cyan}" stroke-width="3" marker-end="url(#arc)"/>${T(30, 290, "Deep current", { s: 12, c: C.cyan, a: "start" })}
+  ${T(130, 170, "Pushed up, carrying", { s: 12, c: C.cyan })}${T(130, 186, "nutrients", { s: 12, c: C.cyan })}
+  ${[[300, 160], [330, 170], [360, 200], [270, 200], [390, 240], [250, 240]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${C.green}"/>`).join("")}${T(470, 200, "Corals, sponges, fish", { s: 12, c: C.green, a: "start" })}
+  ${T(560, 300, "Seafloor", { s: 12, c: C.dim })}`);
+},
+shipwreck() {
+  return SVG(`${T(320, 30, "How sonar finds a wreck", { s: 17 })}
+  <rect x="0" y="70" width="640" height="290" fill="url(#sea)"/><rect x="0" y="320" width="640" height="40" fill="#3a3229"/>
+  <path d="M250,60 L390,60 L370,78 L270,78 Z" fill="#dfe6ee"/>${T(320, 52, "Ship", { s: 12 })}
+  ${[40, 80, 120].map(r => `<path d="M${320 - r},${78 + r * .9} Q320,${78 + r * 1.25} ${320 + r},${78 + r * .9}" fill="none" stroke="${C.cyan}" stroke-width="2" stroke-opacity="${1 - r / 160}"/>`).join("")}
+  <line x1="320" y1="80" x2="320" y2="300" stroke="${C.cyan}" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arc)"/>
+  <line x1="340" y1="300" x2="340" y2="85" stroke="${C.gold}" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#ar)"/>
+  ${T(200, 200, "Sound goes down", { s: 12, c: C.cyan })}${T(460, 200, "Echo comes back", { s: 12, c: C.gold })}
+  <path d="M250,320 L270,295 L420,295 L440,320 Z" fill="#5a4a3e"/><rect x="330" y="275" width="10" height="20" fill="#5a4a3e"/>${T(345, 345, "Wreck", { s: 12, c: C.dim })}`);
+}
+});
+
 // ---------- MOVING SCENES OUTSIDE THE WINDOW (drawn live on a canvas, no cost to run) ----------
 const motion = { on: !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) };
 function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -918,7 +1278,7 @@ function makeScene(canvas, id) {
   function seed() {
     parts = [];
     const n = { space: 220, solar: 140, moon: 160, iss: 120, edge: 120, weather: 9, mountain: 70, volcano: 40, cave: 14, crust: 0, mantle: 30, core: 40,
-      sunlit: 40, twilight: 50, midnight: 70, vents: 50, abyss: 90, trench: 90 }[id] || 60;
+      sunlit: 40, twilight: 50, midnight: 70, vents: 50, abyss: 90, trench: 90, nebula: 200, exo: 160, pluto: 150, saturn: 160, jupiter: 140, mars: 60, glacier: 70, rainforest: 80, desert: 0, geyser: 0, canyon: 0, fault: 0, tide: 0, polar: 60, kelp: 30, coral: 0, seamount: 80, shipwreck: 90 }[id] || 60;
     for (let i = 0; i < n; i++) parts.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random(), s: Math.random(), p: Math.random() * 6.28 });
   }
   const sky = (a, b) => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
@@ -1002,7 +1362,76 @@ function makeScene(canvas, id) {
       for (let k = 0; k < 7; k++) circ((k * 131) % W, H * .86 + (k % 3) * 8, 6, "#15120f"); glow(W / 2, H * .2, W * .45, "rgba(255,250,220,.12)"); },
     trench(t) { sky("#000", "#000"); const sx = W / 2 + Math.sin(t * .25) * W * .15;
       ctx.fillStyle = "rgba(255,250,220,.12)"; ctx.beginPath(); ctx.moveTo(W / 2 - 20, 0); ctx.lineTo(W / 2 + 20, 0); ctx.lineTo(sx + 160, H); ctx.lineTo(sx - 160, H); ctx.fill();
-      snow(t, 4, "rgba(230,230,255,.5)"); ctx.fillStyle = "#2c2620"; ctx.fillRect(0, H * .88, W, H); for (let k = 0; k < 5; k++) circ(sx - 60 + k * 30 + Math.sin(t * 2 + k) * 4, H * .87, 3, "rgba(255,220,200,.8)"); }
+      snow(t, 4, "rgba(230,230,255,.5)"); ctx.fillStyle = "#2c2620"; ctx.fillRect(0, H * .88, W, H); for (let k = 0; k < 5; k++) circ(sx - 60 + k * 30 + Math.sin(t * 2 + k) * 4, H * .87, 3, "rgba(255,220,200,.8)"); },
+    nebula(t) { sky("#05030f", "#120626"); [[.35,.45,"rgba(255,90,170,.28)"],[.6,.4,"rgba(120,90,255,.3)"],[.5,.6,"rgba(80,200,255,.2)"]].forEach(([x,y,c],k) => glow(W*x+Math.sin(t*.1+k)*20, H*y+Math.cos(t*.08+k)*15, H*.6, c));
+      stars(t, .5, .9); circ(W*.48, H*.5, 3, "#fff"); glow(W*.48, H*.5, 30, "rgba(255,255,220,.7)"); },
+    exo(t) { sky("#02030a", "#06081c"); stars(t, .4, .5); glow(W*.3, H*.5, 120, "rgba(255,170,90,.7)"); circ(W*.3, H*.5, 34, "#ffb35a");
+      const a = t*.25; const px = W*.3 + Math.cos(a)*W*.32, py = H*.5 + Math.sin(a)*H*.18; circ(px, py, 14, "#3a6fb5"); ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.arc(px+5,py,14,-1.6,1.6); ctx.fill(); },
+    pluto(t) { sky("#000", "#05060d"); stars(t, .2, .4); circ(W*.82, H*.22, 3, "#fff8d0");
+      ctx.fillStyle = "#c9b9a4"; ctx.beginPath(); ctx.moveTo(0, H*.7); for (let x = 0; x <= W; x += 20) ctx.lineTo(x, H*.7 + Math.sin(x*.015)*10 - (x > W*.6 && x < W*.8 ? 40 : 0)); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      ctx.fillStyle = "#efe6d8"; ctx.beginPath(); ctx.ellipse(W*.3, H*.86, W*.18, H*.06, 0, 0, 6.283); ctx.fill(); circ(W*.2, H*.3, 22, "#8a8178"); },
+    saturn(t) { sky("#02030a", "#0a0a18"); stars(t, .3, .5); const cx = W*.5, cy = H*.52, r = H*.26;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-.25 + Math.sin(t*.05)*.03); ctx.strokeStyle = "rgba(230,210,160,.8)"; ctx.lineWidth = r*.28; ctx.beginPath(); ctx.ellipse(0, 0, r*2.1, r*.5, 0, Math.PI, 2*Math.PI); ctx.stroke();
+      circ(0, 0, r, "#e2c48a"); for (let k = -2; k <= 2; k++) { ctx.fillStyle = k % 2 ? "rgba(190,150,100,.45)" : "rgba(255,240,200,.25)"; ctx.fillRect(-r, k*r*.28 - r*.07, r*2, r*.14); }
+      ctx.beginPath(); ctx.ellipse(0, 0, r*2.1, r*.5, 0, 0, Math.PI); ctx.stroke(); ctx.restore(); circ(W*.85, H*.25, 5, "#d9b97a"); },
+    jupiter(t) { sky("#02030a", "#0c0a14"); stars(t, .3, .5); const cx = W*.55, cy = H*.55, r = H*.42;
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.clip(); const cols = ["#d9b48a","#e8d0aa","#b07a52","#efdcbc","#b98a5e","#e2c7a0","#c99a6b"];
+      for (let k = 0; k < 9; k++) { ctx.fillStyle = cols[k % cols.length]; const y = cy - r + k*r*2/9; ctx.beginPath(); ctx.moveTo(cx-r, y); for (let x = cx-r; x <= cx+r; x += 10) ctx.lineTo(x, y + Math.sin(x*.03 + t*.6*(k%2?1:-1))*3); ctx.lineTo(cx+r, y + r*2/9 + 2); ctx.lineTo(cx-r, y + r*2/9 + 2); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(cx + Math.sin(t*.05)*r*.3, cy + r*.3, r*.2, r*.1, 0, 0, 6.283); ctx.fillStyle = "#c0503a"; ctx.fill(); ctx.restore();
+      [[.12,.3,"#e8c55a"],[.18,.7,"#d8cfc0"]].forEach(([x,y,c],k) => circ(W*x + Math.sin(t*.2+k)*10, H*y, 5, c)); },
+    mars(t) { sky("#c98a5a", "#e8b48a"); ctx.fillStyle = "#a04a2a"; ctx.beginPath(); ctx.moveTo(0, H*.62); for (let x = 0; x <= W; x += 16) ctx.lineTo(x, H*.62 - Math.abs(Math.sin((x + t*4)*.008))*60); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      ctx.fillStyle = "#c2603a"; ctx.beginPath(); ctx.moveTo(0, H*.8); for (let x = 0; x <= W; x += 16) ctx.lineTo(x, H*.8 + Math.sin(x*.02 + t*.3)*6); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      snow(t, 6, "rgba(255,210,170,.35)"); [[.2,.9,14],[.6,.88,9],[.8,.93,18]].forEach(([x,y,r]) => circ(W*x, H*y, r, "#7a3820")); },
+    glacier(t) { sky("#6aa8e0", "#d8eefc"); ctx.fillStyle = "#7c8ca6"; ctx.beginPath(); ctx.moveTo(0, H*.5); ctx.lineTo(W*.2, H*.2); ctx.lineTo(W*.4, H*.45); ctx.lineTo(W*.65, H*.15); ctx.lineTo(W, H*.45); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      const g = ctx.createLinearGradient(0, H*.4, 0, H); g.addColorStop(0, "#f2f8ff"); g.addColorStop(1, "#9ad0f0"); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(W*.2, H*.45); ctx.quadraticCurveTo(W*.5, H*.55, W*.8, H*.42); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      for (let k = 0; k < 7; k++) { const x = W*(.15 + k*.11); ctx.strokeStyle = "rgba(60,120,170,.5)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, H*.62 + (k%3)*20); ctx.lineTo(x + 20, H*.7 + (k%3)*20); ctx.stroke(); }
+      snow(t, 18, "rgba(255,255,255,.8)"); },
+    rainforest(t) { sky("#1e4a2a", "#0b2214"); for (let k = 0; k < 14; k++) { const x = (k*83) % W, r = 40 + (k*17) % 50; circ(x + Math.sin(t*.4 + k)*4, H*.15 + (k%4)*30, r, `rgba(${40 + k*4},${110 + (k%5)*14},${50},.9)`); }
+      for (let x = 30; x < W; x += 110) { ctx.fillStyle = "#4a3020"; ctx.fillRect(x, H*.35, 12, H*.65); }
+      parts.forEach(p => { const y = (p.y + t*120*(0.5 + p.s)) % H; ctx.strokeStyle = "rgba(200,230,255,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, y); ctx.lineTo(p.x - 2, y + 10); ctx.stroke(); });
+      ctx.fillStyle = "#2a3a1a"; ctx.fillRect(0, H*.9, W, H); },
+    desert(t) { sky("#4a9ae0", "#f5d9a0"); glow(W*.8, H*.2, 120, "rgba(255,240,180,.8)"); circ(W*.8, H*.2, 28, "#fff3c4");
+      [[.6,"#e8b96a",3],[.75,"#d9a050",6],[.9,"#c88a3a",10]].forEach(([b,c,sp]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 8) ctx.lineTo(x, H*b - Math.abs(Math.sin((x + t*sp)*.006))*H*.14); ctx.lineTo(W, H); ctx.fill(); });
+      for (let k = 0; k < 6; k++) { const x = ((k*170 - t*30) % (W + 100)); ctx.strokeStyle = "rgba(255,240,210,.4)"; ctx.beginPath(); ctx.moveTo(x < -50 ? x + W + 100 : x, H*.85 + k*4); ctx.lineTo((x < -50 ? x + W + 100 : x) + 40, H*.85 + k*4); ctx.stroke(); } },
+    geyser(t) { sky("#6aa0d0", "#cfe2f0"); ctx.fillStyle = "#8a8a7a"; ctx.fillRect(0, H*.78, W, H); ctx.fillStyle = "#e0d8b0"; ctx.beginPath(); ctx.ellipse(W*.5, H*.8, W*.16, H*.04, 0, 0, 6.283); ctx.fill();
+      const ph = (Math.sin(t*.6) + 1) / 2, top = H*(.75 - .6*ph);
+      ctx.fillStyle = "rgba(240,248,255,.85)"; ctx.beginPath(); ctx.moveTo(W*.48, H*.78); ctx.quadraticCurveTo(W*.46, (top + H*.78)/2, W*.5 - 18, top); ctx.lineTo(W*.5 + 18, top); ctx.quadraticCurveTo(W*.54, (top + H*.78)/2, W*.52, H*.78); ctx.fill();
+      for (let k = 0; k < 10; k++) { const q = ((t*.2 + k/10) % 1); circ(W*.5 + Math.sin(k*5 + t)*q*80, top - q*H*.2, 14 + q*30, `rgba(255,255,255,${.5*(1-q)})`); }
+      ctx.fillStyle = "#e88a3a"; ctx.beginPath(); ctx.ellipse(W*.18, H*.86, W*.1, H*.03, 0, 0, 6.283); ctx.fill(); ctx.fillStyle = "#3a9ad0"; ctx.beginPath(); ctx.ellipse(W*.18, H*.86, W*.05, H*.015, 0, 0, 6.283); ctx.fill(); },
+    canyon(t) { sky("#4a8ad0", "#f0c890"); const cols = ["#c96f3d","#e0a066","#a85a35","#d88b52","#8a4a2c"];
+      cols.forEach((c, i) => { const y = H*.3 + i*H*.12; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W*.32 + i*10, y); ctx.lineTo(W*.32 + i*10, y + H*.12 + 1); ctx.lineTo(0, y + H*.12 + 1); ctx.fill(); ctx.beginPath(); ctx.moveTo(W, y); ctx.lineTo(W*.68 - i*10, y); ctx.lineTo(W*.68 - i*10, y + H*.12 + 1); ctx.lineTo(W, y + H*.12 + 1); ctx.fill(); });
+      ctx.fillStyle = "#2f7ab0"; ctx.beginPath(); ctx.moveTo(W*.36, H); for (let x = W*.36; x <= W*.64; x += 8) ctx.lineTo(x, H*.92 + Math.sin(x*.05 + t*2)*3); ctx.lineTo(W*.64, H); ctx.fill();
+      const bx = ((t*25) % (W + 100)) - 50; ctx.font = "22px serif"; ctx.fillText("🦅", bx, H*.18 + Math.sin(t)*10); },
+    fault(t) { const shake = motion.on ? Math.max(0, Math.sin(t*.5) - .92) * 60 : 0; sky("#5a4636", "#2a1e16");
+      ctx.save(); ctx.translate(Math.sin(t*40)*shake, 0); ctx.fillStyle = "#8a7158"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W*.46, 0); ctx.lineTo(W*.54, H); ctx.lineTo(0, H); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(-Math.sin(t*40)*shake, 0); ctx.fillStyle = "#7a6650"; ctx.beginPath(); ctx.moveTo(W*.46, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(W*.54, H); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = "#1a100a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(W*.46, 0); ctx.lineTo(W*.54, H); ctx.stroke();
+      if (shake > 0) for (let r = 20; r < 200; r += 40) { ctx.strokeStyle = `rgba(255,200,80,${.6 - r/400})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W*.51, H*.7, r + (t*60 % 40), 0, 6.283); ctx.stroke(); } },
+    tide(t) { sky("#8ac8f0", "#2a7ab0"); const lvl = H*(.45 + Math.sin(t*.15)*.06);
+      ctx.fillStyle = "rgba(40,120,180,.85)"; ctx.beginPath(); ctx.moveTo(0, lvl); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, lvl + Math.sin(x*.03 + t*2)*5); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      [[.1,.75,90],[.35,.85,70],[.62,.78,110],[.88,.86,80]].forEach(([x,y,r]) => { ctx.fillStyle = "#5a4a40"; ctx.beginPath(); ctx.ellipse(W*x, H*y, r, r*.45, 0, Math.PI, 2*Math.PI); ctx.fill(); });
+      ctx.font = "22px serif"; ctx.fillText("⭐", W*.33, H*.83); ctx.fillText("🦀", W*.6, H*.77 + Math.sin(t)*2); },
+    polar(t) { sky("#9cc8e8", "#e8f4ff"); const wl = H*.55; ctx.fillStyle = "#1a5a8a"; ctx.fillRect(0, wl, W, H);
+      ctx.fillStyle = "rgba(220,240,255,.45)"; ctx.beginPath(); ctx.moveTo(W*.42, wl); ctx.lineTo(W*.68, wl); ctx.lineTo(W*.78, H*.8); ctx.lineTo(W*.6, H*.98); ctx.lineTo(W*.38, H*.95); ctx.lineTo(W*.3, H*.75); ctx.fill();
+      ctx.fillStyle = "#f6fbff"; ctx.beginPath(); ctx.moveTo(W*.44, wl); ctx.lineTo(W*.5, wl - H*.18); ctx.lineTo(W*.58, wl - H*.12); ctx.lineTo(W*.66, wl); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, wl + Math.sin(x*.04 + t*1.5)*3); ctx.stroke();
+      ctx.font = "20px serif"; ctx.fillText("🐧", W*.12 + Math.sin(t*.3)*10, wl - 4); snow(t, 10, "rgba(255,255,255,.6)"); },
+    kelp(t) { sky("#2a8ab0", "#062a3a"); for (let k = 0; k < 9; k++) { const x = W*(k/9) + 30; ctx.strokeStyle = k % 2 ? "#6a8a2a" : "#7a9a30"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, H);
+        for (let y = H; y > 0; y -= 20) ctx.lineTo(x + Math.sin(y*.02 + t*.8 + k)*14, y); ctx.stroke();
+        for (let y = H - 40; y > 20; y -= 50) { ctx.fillStyle = "rgba(150,180,60,.8)"; ctx.beginPath(); ctx.ellipse(x + Math.sin(y*.02 + t*.8 + k)*14 + 12, y, 14, 5, .5, 0, 6.283); ctx.fill(); } }
+      for (let k = 0; k < 5; k++) { ctx.fillStyle = "rgba(255,255,255,.06)"; const x = W*(k/5) + Math.sin(t*.2 + k)*20; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 30, 0); ctx.lineTo(x + 90, H); ctx.lineTo(x + 50, H); ctx.fill(); }
+      rise(t, 12, "rgba(255,255,255,.3)"); },
+    coral(t) { sky("#3ab0e0", "#0a5a8a"); for (let k = 0; k < 6; k++) { const x = W*(k/6) + Math.sin(t*.3 + k)*30; ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 40, 0); ctx.lineTo(x + 110, H); ctx.lineTo(x + 60, H); ctx.fill(); }
+      const cols = ["#f2708a","#f2a83a","#a86af0","#f25a5a","#5ad0b0"]; for (let k = 0; k < 12; k++) { const x = (k*61) % W, h = 30 + (k*13) % 50; circ(x, H - h*.4, h*.5, cols[k % 5]); }
+      ctx.fillStyle = "#e0c890"; ctx.fillRect(0, H*.94, W, H); for (let k = 0; k < 6; k++) { const x = ((k*120 + t*30*(k%2?1:-1)) % (W + 60) + W + 60) % (W + 60) - 30; ctx.font = "20px serif"; ctx.fillText(k % 2 ? "🐠" : "🐟", x, H*(.3 + k*.08)); } },
+    seamount(t) { sky("#0a3a66", "#020c1c"); ctx.fillStyle = "#2a2622"; ctx.beginPath(); ctx.moveTo(W*.1, H); ctx.lineTo(W*.45, H*.35); ctx.lineTo(W*.55, H*.33); ctx.lineTo(W*.9, H); ctx.fill();
+      for (let k = 0; k < 10; k++) circ(W*(.4 + (k%5)*.05), H*(.45 + Math.floor(k/5)*.15), 4, `rgba(255,${120 + k*10},150,.8)`);
+      parts.forEach(p => { const x = (p.x + t*20*(0.3 + p.s)) % W; const y = p.y - ((x / W) * 40); circ(x, y, 1.2, "rgba(200,230,255,.4)"); });
+      const fx = ((t*40) % (W + 100)) - 50; ctx.font = "26px serif"; ctx.fillText("🦈", fx, H*.25 + Math.sin(t)*8); },
+    shipwreck(t) { sky("#04152a", "#000"); snow(t, 5, "rgba(230,230,255,.4)"); ctx.fillStyle = "#2c2620"; ctx.fillRect(0, H*.84, W, H);
+      ctx.fillStyle = "#3a2e26"; ctx.beginPath(); ctx.moveTo(W*.2, H*.86); ctx.lineTo(W*.25, H*.62); ctx.lineTo(W*.78, H*.6); ctx.lineTo(W*.84, H*.86); ctx.fill();
+      ctx.fillRect(W*.45, H*.42, W*.03, H*.2); for (let k = 0; k < 12; k++) { ctx.strokeStyle = "#a0502a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W*(.28 + k*.045), H*.62); ctx.lineTo(W*(.28 + k*.045), H*(.66 + (k%3)*.02)); ctx.stroke(); }
+      const sx = W/2 + Math.sin(t*.3)*W*.2; ctx.fillStyle = "rgba(255,250,220,.1)"; ctx.beginPath(); ctx.moveTo(W/2 - 15, 0); ctx.lineTo(W/2 + 15, 0); ctx.lineTo(sx + 140, H); ctx.lineTo(sx - 140, H); ctx.fill(); }
   };
   function frame(now) {
     if (dead) return;
@@ -1149,7 +1578,7 @@ const el = (tag, attrs = {}, ...kids) => {
   kids.flat(Infinity).forEach(c => c != null && e.append(c.nodeType ? c : document.createTextNode(c)));
   return e;
 };
-const state = { level: "adult", dir: "down", path: "earth", start: "space", voice: "man", auto: false, idx: 0, paused: false, stops: [], chats: {}, pool: {}, seenAI: {}, zoom: 0 };
+const state = { level: "adult", dir: "down", legs: ["space", "earth", ""], voice: "man", auto: false, idx: 0, paused: false, stops: [], chats: {}, pool: {}, seenAI: {}, zoom: 0 };
 const app = () => $("#app");
 
 // ----- photos -----
@@ -1239,30 +1668,28 @@ function home() {
     el("div", { class: "hero" },
       el("span", { class: "pill" }, "LEARN...WOW!"),
       el("h1", { html: 'Up to Down to <span class="a">Way</span> <span class="b">Down</span>' }),
-      el("p", { class: "tag" }, "Start in deep space, ride down past the Moon and through the clouds, then dive into the Earth all the way to its core, or into the Sea to the deepest spot on the planet. Then ride all the way back up.")),
+      el("p", { class: "tag" }, "Explore Space, the Earth and the Sea, from the galaxy to the center of the planet and the deepest spot in the ocean. Build your own journey, up to three legs, and see what's out there.")),
     el("div", { class: "pick" },
       el("div", { class: "q" }, "Who are you?"),
       el("div", { class: "opts" }, opt("level", "adult", "🧑", "Grown-up", "More detail, real numbers"), opt("level", "kid", "🧒", "Kid", "Simple words, fun comparisons")),
-      el("div", { class: "q" }, "Your journey"),
-      journeyStrip(),
-      el("div", { class: "q sub" }, "Step 1: Where do you want to start?"),
-      el("div", { class: "opts" }, opt("start", "space", "🚀", "Start in Space", "Galaxy, Sun, Moon, sky, then dive below: 12 stops"), opt("start", "below", "⏬", "Skip to Step 2", "Start right at the surface: 6 stops")),
-      el("div", { class: "q sub" }, "Step 2: Then dive into"),
-      el("div", { class: "opts" }, opt("path", "earth", "🌍", "Earth", "Mountains, volcanoes, caves, down to the core"), opt("path", "sea", "🌊", "Sea", "Sunlit, twilight, midnight, down to the trench")),
-      el("div", { class: "step3" }, "⬆️ ", el("b", {}, "Step 3: Ride back up to Space."), " When you reach the bottom, you can ride all the way back up to deep space. It's always your choice."),
+      el("div", { class: "q" }, "Three places to explore"),
+      zoneLegend(),
+      el("div", { class: "q" }, "Build your journey"),
+      el("p", { class: "jhelp" }, "Pick a place for each step. Every visit picks 6 random stops from each place, so it's different every time. Go anywhere, even the same place twice to see more. The only jump you can't make is straight between Sea and Space: go through Earth."),
+      stepRow(0), stepRow(1), stepRow(2),
+      el("div", { class: "jsum" }, "Your journey: ", el("b", {}, journeyText())),
       el("div", { class: "q" }, "Mr. Paul's voice"),
       el("div", { class: "opts" }, opt("voice", "man", "🎙️", "Voice On", "Mr. Paul reads each stop"), opt("voice", "off", "🔇", "Silent", "Read it yourself")),
       el("label", { class: "chk" }, (() => { const c = el("input", { type: "checkbox" }); c.checked = state.auto; c.onchange = () => state.auto = c.checked; return c; })(), "Auto Play: move to the next stop when each one finishes"),
       el("label", { class: "chk" }, (() => { const c = el("input", { type: "checkbox" }); c.checked = motion.on; c.onchange = () => { motion.on = c.checked; document.body.classList.toggle("nomotion", !motion.on); }; return c; })(), "Moving scenes (turn off if motion bothers you)"),
-      el("button", { type: "button", class: "go", onclick: () => { state.dir = "down"; startTrip(); } }, "🚀 Start the Trip")),
+      el("button", { type: "button", class: "go", onclick: startTrip }, "🚀 Start the Journey")),
     footerEl());
 }
 function footerEl() { return el("footer", {}, el("b", {}, "Wow...Who Knew?"), " · NuSparkLearnWow.com · Photos credited on each stop"); }
 
 // ----- the trip -----
 function startTrip() {
-  const below = state.path === "sea" ? SEA : LAND;
-  state.stops = state.dir === "up" ? TOP.concat(below).reverse() : (state.start === "space" ? TOP.concat(below) : below);
+  buildJourney();
   state.idx = 0; state.chats = {}; state.paused = false; state.pool = {}; state.invited = false; state.inviteAt = 1 + Math.floor(Math.random() * (state.stops.length - 2));
   showStop();
 }
@@ -1272,6 +1699,7 @@ function controls() {
     el("button", { type: "button", class: state.paused ? "on" : "", onclick: togglePause }, state.paused ? "▶ Resume" : "⏸ Pause"),
     el("button", { type: "button", onclick: () => { hush(); startTrip(); } }, "🔄 Restart"),
     el("button", { type: "button", onclick: () => { hush(); document.querySelectorAll(".extra-box").forEach(b => b.remove()); const fc = $("#fcard"); if (fc) fc.classList.remove("on"); zoom(state.stops[state.idx], 0, true); toast("Closed"); } }, "✖ Close"),
+    el("button", { type: "button", onclick: outOfTheBlue }, "🎲 Out of the Blue"),
     el("button", { type: "button", onclick: takeFive }, "🎢 Take Five"),
     el("button", { type: "button", onclick: home }, "🏠 Back to Start"));
 }
@@ -1289,29 +1717,82 @@ function go(d) {
   if (n < 0) return;
   state.idx = n; showStop();
 }
-function tripName() {
-  const b = state.path === "sea" ? "🌊 Sea" : "🌍 Earth";
-  if (state.dir === "up") return "⬆️ Back up to Space";
-  return state.start === "space" ? "🚀 Space → " + b : b;
+// ----- the journey: up to 3 legs, any order (except straight Sea <-> Space) -----
+const ZONES = { space: { em: "🚀", name: "Space", list: POOL.space, d: "Galaxies, nebulas, planets, the Moon, the sky" },
+  earth: { em: "🌍", name: "Earth", list: POOL.earth, d: "Mountains, glaciers, deserts, volcanoes, down to the core" },
+  sea: { em: "🌊", name: "Sea", list: POOL.sea, d: "Tide pools, reefs, kelp, the deep, down to the trench" } };
+const canFollow = (a, b) => !a || !b || !((a === "sea" && b === "space") || (a === "space" && b === "sea"));
+function legsOn() { return state.legs.filter(Boolean); }
+function legDirs(L) {   // which way each leg rides, so the trip flows from one place to the next
+  const dirs = [];
+  L.forEach((z, i) => { const p = L[i - 1], n = L[i + 1];
+    if (p === z) dirs.push(dirs[i - 1] === "down" ? "up" : "down");          // same place again: ride it the other way, with new things to find
+    else if (z === "space") dirs.push(p ? "up" : "down");                     // coming up from below, or starting in space
+    else dirs.push(n === "space" ? "up" : "down"); });                        // heading up to space next, or diving down
+  return dirs;
 }
-function tripTitle() {
-  const sea = state.path === "sea";
-  if (state.dir === "up") return sea ? "From the Mariana Trench Back Up to Deep Space" : "From the Center of the Earth Back Up to Deep Space";
-  if (state.start === "space") return sea ? "From Deep Space to the Bottom of the Mariana Trench" : "From Deep Space to the Center of the Earth";
-  return sea ? "From the Ocean Surface to the Mariana Trench" : "From the Top of Everest to the Center of the Earth";
+// each leg picks 6 of the 12 stops at random (fresh ones first if you visit a place twice), kept in top-to-bottom order
+function pickSix(z, used) {
+  const pool = ZONES[z].list, fresh = shuffle(pool.filter(x => !used.has(x.id))), old = shuffle(pool.filter(x => used.has(x.id)));
+  const six = fresh.concat(old).slice(0, 6); six.forEach(x => used.add(x.id));
+  return six.sort((a, b) => pool.indexOf(a) - pool.indexOf(b));
 }
-// the journey at a glance: Step 1 Space, Step 2 Earth or Sea, Step 3 back up to Space
-function journeyStrip() {
-  const b = state.path === "sea" ? ["🌊", "Sea"] : ["🌍", "Earth"];
-  const step = (n, em, t, on) => el("div", { class: "jstep" + (on ? " on" : " off") }, el("span", { class: "jn" }, "Step " + n), el("span", { class: "je" }, em), el("b", {}, t));
-  return el("div", { class: "journey" }, step(1, "🚀", "Space", state.start === "space"), el("span", { class: "jar" }, "→"), step(2, b[0], b[1], true), el("span", { class: "jar" }, "→"), step(3, "⬆️", "Back up to Space", true));
+function buildJourney() {
+  const L = legsOn(), D = legDirs(L); state.stops = []; state.legOf = []; state.used = { space: new Set(), earth: new Set(), sea: new Set() };
+  L.forEach((z, i) => { const six = pickSix(z, state.used[z]); (D[i] === "up" ? six.reverse() : six).forEach(st => { state.stops.push(st); state.legOf.push({ i, z, dir: D[i] }); }); });
 }
-// at the end of a trip: Step 3 (ride back up), or try the other dive
+// Pick Another: swap this stop for a different one from the same place
+function pickAnother() {
+  const g = state.legOf[state.idx], cur = state.stops[state.idx], pool = ZONES[g.z].list;
+  const inTrip = new Set(state.stops.map(x => x.id)), choices = pool.filter(x => !inTrip.has(x.id));
+  if (!choices.length) return toast("You've seen every " + ZONES[g.z].name + " stop! Try Out of the Blue.");
+  const nu = choices[Math.floor(Math.random() * choices.length)]; state.used[g.z].add(nu.id); hush();
+  const idxs = state.stops.map((x, k) => k).filter(k => state.legOf[k].i === g.i && !state.stops[k].bonus);
+  const leg = idxs.map(k => state.stops[k]).filter(x => x !== cur).concat([nu]).sort((a, b) => pool.indexOf(a) - pool.indexOf(b));
+  if (g.dir === "up") leg.reverse();
+  const bonusStops = state.stops.map((x, k) => [x, k]).filter(([x, k]) => state.legOf[k].i === g.i && x.bonus);
+  const start = Math.min(...idxs.concat(bonusStops.map(b => b[1])));
+  const count = idxs.length + bonusStops.length;
+  state.stops.splice(start, count, ...leg); state.legOf.splice(start, count, ...leg.map(() => ({ i: g.i, z: g.z, dir: g.dir })));
+  state.idx = state.stops.indexOf(nu); toast("New stop: " + nu.name); showStop();
+}
+// Out of the Blue: Mr. Paul makes a surprise bonus stop that isn't in the pool, and slots it in right after this one
+let blueN = 0;
+async function outOfTheBlue() {
+  const g = state.legOf[state.idx], cur = state.stops[state.idx]; hush();
+  const box = el("div", { class: "toast" }, "🎲 Mr. Paul is finding something out of the blue…"); document.body.append(box);
+  try {
+    const avoid = ZONES[g.z].list.map(x => x.name).concat(state.stops.filter(x => x.bonus).map(x => x.name));
+    const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mode: "blue", level: state.level, zone: ZONES[g.z].name, near: cur.name, avoid }) });
+    if (r.status === 402) throw new Error("Join LearnWow to keep exploring with Up to Down to Way Down.");
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok || !j.stop) throw new Error(j.message || "Mr. Paul couldn't find a surprise just now. Try again.");
+    const b = j.stop, id = "blue" + (++blueN);
+    const st = { id, bonus: true, scene: cur.scene || cur.id, name: b.name, emoji: b.emoji, meter: b.meter, sub: b.sub, img: b.img, adult: b.text, kid: b.text,
+      terms: { adult: b.terms, kid: b.terms }, wow: b.wow, diag: "" };
+    FIND[id] = b.items; ZOOM[id] = b.zoom; WINDOW[id] = WINDOW[cur.scene || cur.id]; SHADE[id] = SHADE[cur.scene || cur.id];
+    state.stops.splice(state.idx + 1, 0, st); state.legOf.splice(state.idx + 1, 0, Object.assign({}, g)); state.idx++;
+    box.remove(); showStop();
+  } catch (e) { box.textContent = e.message; setTimeout(() => box.remove(), 3500); }
+}
+function journeyText() { const L = legsOn(), D = legDirs(L); return L.map((z, i) => `${ZONES[z].em} ${ZONES[z].name} ${D[i] === "up" ? "⬆" : "⬇"}`).join("  →  "); }
+function tripName() { const g = state.legOf[state.idx], L = legsOn(); return `Leg ${g.i + 1} of ${L.length}: ${ZONES[g.z].em} ${ZONES[g.z].name} ${g.dir === "up" ? "⬆" : "⬇"}`; }
+function tripTitle() { return "Your Journey: " + legsOn().map(z => ZONES[z].name).join(" → "); }
+function zoneLegend() {
+  return el("div", { class: "journey" }, Object.keys(ZONES).map(k => el("div", { class: "jstep on" }, el("span", { class: "je" }, ZONES[k].em), el("b", {}, ZONES[k].name), el("span", { class: "jd" }, ZONES[k].d + " · 6 of 12 stops, random every visit"))));
+}
+function stepRow(n) {
+  const prev = n ? state.legs[n - 1] : "";
+  const pick = v => { state.legs[n] = v; for (let k = n + 1; k < 3; k++) if (!canFollow(state.legs[k - 1], state.legs[k]) || (k === 1 && !state.legs[k])) state.legs[k] = k === 1 ? "earth" : ""; if (!state.legs[1]) state.legs[2] = ""; home(); };
+  const btns = Object.keys(ZONES).map(k => { const ok = n === 0 || (prev && canFollow(prev, k));
+    return el("button", { type: "button", class: "zbtn" + (state.legs[n] === k ? " on" : "") + (ok ? "" : " no"), disabled: ok ? null : "", title: ok ? "" : "Go through Earth to get there", onclick: () => pick(k) }, ZONES[k].em + " " + ZONES[k].name); });
+  if (n === 2) btns.push(el("button", { type: "button", class: "zbtn" + (!state.legs[2] ? " on" : ""), disabled: state.legs[1] ? null : "", onclick: () => pick("") }, "✋ Stop here"));
+  return el("div", { class: "srow" }, el("div", { class: "slab" }, el("b", {}, "Step " + (n + 1)), el("span", {}, n === 2 ? "optional" : n === 1 ? "then" : "start")), el("div", { class: "sbtns" + (n === 2 ? " four" : "") }, btns));
+}
+// at the end: plan a new journey or ride this one again
 function keepGoing() {
-  const go = (path, dir, label, main, start) => el("button", { type: "button", class: main ? "main" : "", onclick: () => { state.path = path; state.dir = dir; if (start) state.start = start; startTrip(); } }, label);
-  const other = state.path === "sea" ? "earth" : "sea", otherName = other === "sea" ? "🌊 Try the Sea dive" : "🌍 Try the Earth dive";
-  if (state.dir === "down") return [go(state.path, "up", "⬆️ Step 3: Ride all the way back up to Space", 1), go(other, "down", otherName)];
-  return [go(state.path, "down", "⬇️ Ride it down again", 1, "space"), go(other, "down", otherName, 0, "space")];
+  return [el("button", { type: "button", class: "main", onclick: home }, "🧭 Plan a New Journey"),
+    el("button", { type: "button", onclick: () => { state.legs = legsOn().reverse().concat(["", "", ""]).slice(0, 3); startTrip(); } }, "🔁 Ride It Back the Other Way")];
 }
 function txt(s) { return state.level === "kid" ? s.kid : s.adult; }
 function where(s) { return s.meter + " " + s.sub; }
@@ -1325,10 +1806,11 @@ function showStop(silent) {
   const s = state.stops[state.idx], n = state.stops.length;
   document.body.style.background = SHADE[s.id] || "";
   state.zoom = 0;
-  if (!state.pool[s.id]) state.pool[s.id] = shuffle(FIND[s.id]);
+  if (!state.pool[s.id]) state.pool[s.id] = shuffle(FIND[s.id] || []);
   const a = app(); a.innerHTML = "";
-  const gauge = el("div", { class: "gauge" }, el("div", { class: "ttl" }, state.dir === "down" ? "⬇ Going down" : "⬆ Going up"),
-    el("ol", {}, state.stops.map((x, i) => el("li", { class: i < state.idx ? "done" : i === state.idx ? "now" : "", onclick: () => { hush(); state.idx = i; showStop(); } }, x.emoji + " " + x.name.split(":")[0]))));
+  const gauge = el("div", { class: "gauge" }, el("div", { class: "ttl" }, "🧭 Your journey"),
+    el("ol", {}, state.stops.map((x, i) => [ (i === 0 || state.legOf[i].i !== state.legOf[i - 1].i) ? el("div", { class: "leghd" }, `Leg ${state.legOf[i].i + 1}: ${ZONES[state.legOf[i].z].em} ${ZONES[state.legOf[i].z].name} ${state.legOf[i].dir === "up" ? "⬆" : "⬇"}`) : null,
+      el("li", { class: i < state.idx ? "done" : i === state.idx ? "now" : "", onclick: () => { hush(); state.idx = i; showStop(); } }, x.emoji + " " + x.name.split(":")[0]) ])));
   const mbar = el("div", { class: "mbar" }, state.stops.map((x, i) => el("i", { class: i < state.idx ? "done" : i === state.idx ? "now" : "" })));
   const photo = el("div", { class: "photo" }, el("div", { class: "em" }, s.emoji));
   const credit = el("div", { class: "credit" }, "Finding a photo…");
@@ -1343,7 +1825,9 @@ function showStop(silent) {
     el("div", { class: "stophead" },
       el("div", { class: "stepno" }, `Stop ${state.idx + 1} of ${n} · ${tripName()}`),
       el("h2", {}, s.emoji + " " + s.name),
-      el("div", { class: "meter" }, el("b", {}, s.meter), el("span", {}, s.sub))),
+      el("div", { class: "meter" }, el("b", {}, s.meter), el("span", {}, s.sub)),
+      s.bonus ? el("div", { class: "bonus" }, "🎲 Out of the Blue: a surprise bonus stop from Mr. Paul") :
+        el("div", { class: "swap" }, el("button", { type: "button", onclick: pickAnother }, "🔀 Pick Another Stop"), el("span", {}, "Swap this stop for a different one"))),
     voiceBar(s),
     takeFiveInvite(s),
     el("div", { class: "howto" },
@@ -1354,7 +1838,7 @@ function showStop(silent) {
     el("div", { class: "body" },
       el("p", { class: "lead" }, txt(s)),
       el("div", { class: "box photobox" }, el("h3", {}, "📷 The Real Thing"), photo, credit),
-      el("div", { class: "box diagram" }, el("h3", {}, "📐 The Diagram"), el("div", { html: DIAG[s.id]() }), el("div", { class: "ex" }, el("b", {}, "Diagram Explained: "), s.diag)),
+      DIAG[s.id] ? el("div", { class: "box diagram" }, el("h3", {}, "📐 The Diagram"), el("div", { html: DIAG[s.id]() }), el("div", { class: "ex" }, el("b", {}, "Diagram Explained: "), s.diag)) : null,
       el("div", { class: "box terms" }, el("h3", {}, "🔑 Key Terms"), el("dl", {}, terms.map(([t, d]) => [el("dt", {}, t), el("dd", {}, d)]))),
       el("div", { class: "box wow" }, el("h3", {}, "✨ Wow...Who Knew?"), el("p", {}, s.wow)),
       el("div", { class: "tools" },
@@ -1363,10 +1847,10 @@ function showStop(silent) {
       el("div", { id: "extras" }),
       el("div", { class: "nav" },
         el("button", { type: "button", class: "prev", onclick: () => go(-1) }, "◀ Back"),
-        el("button", { type: "button", class: "next", onclick: () => go(1) }, state.idx === n - 1 ? "🏁 Finish: Trip Report" : (state.dir === "down" ? "Next Stop ⬇" : "Next Stop ⬆")))));
+        el("button", { type: "button", class: "next", onclick: () => go(1) }, state.idx === n - 1 ? "🏁 Finish: Trip Report" : (state.legOf[state.idx + 1] && state.legOf[state.idx + 1].i !== state.legOf[state.idx].i ? "Next Leg: " + ZONES[state.legOf[state.idx + 1].z].name + " ▶" : (state.legOf[state.idx].dir === "down" ? "Next Stop ⬇" : "Next Stop ⬆"))))));
   if (state.idx === 0) card.querySelector(".prev").disabled = true;
   a.append(controls(), mbar, el("div", { class: "trip" }, gauge, card), footerEl());
-  curScene = makeScene($("#scv"), s.id);
+  curScene = makeScene($("#scv"), s.scene || s.id);
   nextScene(s, true);
   if (!silent) speak(`${s.name}. ${s.meter} ${s.sub}. ${txt(s)}`, queueAuto);
 }
@@ -1392,7 +1876,7 @@ function windowEl(s) {
       el("label", { for: "topicIn" }, "🧭 Explore your own topic at this stop:"),
       el("div", { class: "row" }, el("input", { id: "topicIn", type: "text", maxlength: "80" }),
         el("button", { type: "button", class: "send", onclick: () => { const v = $("#topicIn").value.trim(); if (v) aiScene(s, v); } }, "Build My Scene")),
-      el("p", { class: "ex" }, "For example: " + ({ space: "black holes", solar: "Saturn's moons", moon: "the Apollo landings", iss: "life on the space station", edge: "auroras", weather: "hurricanes", mountain: "glaciers", volcano: "Yellowstone", cave: "bats", crust: "earthquakes", mantle: "diamonds", core: "Earth's magnetic field", sunlit: "coral reefs", twilight: "glowing animals", midnight: "giant squid", vents: "tube worms", abyss: "deep-sea robots", trench: "the deepest dives" }[s.id]) + ". Mr. Paul builds a new scene in about a minute.")));
+      el("p", { class: "ex" }, "For example: " + ({ space: "black holes", solar: "Saturn's moons", moon: "the Apollo landings", iss: "life on the space station", edge: "auroras", weather: "hurricanes", mountain: "glaciers", volcano: "Yellowstone", cave: "bats", crust: "earthquakes", mantle: "diamonds", core: "Earth's magnetic field", sunlit: "coral reefs", twilight: "glowing animals", midnight: "giant squid", vents: "tube worms", abyss: "deep-sea robots", trench: "the deepest dives" }[s.id] || "anything you're curious about here") + ". Mr. Paul builds a new scene in about a minute.")));
 }
 function nextScene(s, first) {
   const pool = state.pool[s.id];
@@ -1519,7 +2003,7 @@ function askBox(s) {
 // ----- the Trip Report -----
 function reportText() {
   const L = state.stops.map((s, i) => `${i + 1}. ${s.name} (${s.meter} ${s.sub}): ${txt(s)} Wow...Who Knew? ${s.wow}`);
-  return `My Up to Down to Way Down trip (${tripName()}, ${tripTitle()}) from Learn...Wow! at NuSparkLearnWow.com\n\n` + L.join("\n\n");
+  return `My Up to Down to Way Down trip (${journeyText()}) from Learn...Wow! at NuSparkLearnWow.com\n\n` + L.join("\n\n");
 }
 function report() {
   stopScene(); hush(); window.scrollTo(0, 0);
@@ -1537,7 +2021,7 @@ function report() {
       el("button", { type: "button", onclick: () => copy(reportText(), "Trip Report copied") }, "📄 Copy Trip Report"),
       el("button", { type: "button", onclick: () => window.print() }, "🖨️ Print"),
       ...keepGoing()))), footerEl());
-  speak(state.level === "kid" ? "You made it! Great trip, explorer. Want to ride all the way back up to space?" : "Trip complete. Ride all the way back up to space, try the other dive, or copy your Trip Report into your favorite AI for another look.");
+  speak(state.level === "kid" ? "You made it! Great journey, explorer. Want to plan another one?" : "Journey complete. Plan a new journey, ride it back the other way, or copy your Trip Report into your favorite AI for another look.");
 }
 
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
