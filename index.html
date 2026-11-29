@@ -268,6 +268,17 @@ body.nomotion .find{animation:none}
 .cbtns .cexit{background:#c62828}.cbtns .main{background:var(--gold);color:#123166}
 @media(max-width:620px){.win,.win-sub{aspect-ratio:4/3}.fcard{max-height:84%;bottom:5%;left:5%;right:5%}.win-sub .fcard{left:9%;right:9%}.winwrap{margin:10px 10px 0}}
 .ctrl{background:transparent;backdrop-filter:blur(6px)}
+.q.sub{font-size:13px;color:#ffd27a;margin-top:12px}
+.journey{display:flex;align-items:stretch;gap:6px;margin-bottom:6px}
+.jstep{flex:1;background:#0b1c3d;border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.jstep.on{border-color:var(--cyan)}.jstep.off{opacity:.45;border-style:dashed}
+.jstep .jn{font-size:11px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.05em}.jstep .je{font-size:24px}.jstep b{font-size:13.5px}
+.jar{align-self:center;color:var(--gold);font-weight:900;font-size:20px}
+.step3{margin-top:12px;background:#0b1c3d;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--dim)}.step3 b{color:#fff}
+.howto{margin:12px 16px 0;background:#0b1c3d;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px;font-size:14.5px;line-height:1.35}
+.howto .hn{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#123166;font-weight:900;font-size:13px;align-items:center;justify-content:center;margin-right:6px}
+.ctrl{background:rgba(6,14,30,.92)!important}
+@media(max-width:560px){.jstep b{font-size:12px}.jar{font-size:16px}}
 </style>
 </head>
 <body>
@@ -1138,7 +1149,7 @@ const el = (tag, attrs = {}, ...kids) => {
   kids.flat(Infinity).forEach(c => c != null && e.append(c.nodeType ? c : document.createTextNode(c)));
   return e;
 };
-const state = { level: "adult", dir: "down", path: "space", voice: "man", auto: false, idx: 0, paused: false, stops: [], chats: {}, pool: {}, seenAI: {}, zoom: 0 };
+const state = { level: "adult", dir: "down", path: "earth", start: "space", voice: "man", auto: false, idx: 0, paused: false, stops: [], chats: {}, pool: {}, seenAI: {}, zoom: 0 };
 const app = () => $("#app");
 
 // ----- photos -----
@@ -1228,28 +1239,31 @@ function home() {
     el("div", { class: "hero" },
       el("span", { class: "pill" }, "LEARN...WOW!"),
       el("h1", { html: 'Up to Down to <span class="a">Way</span> <span class="b">Down</span>' }),
-      el("p", { class: "tag" }, "Three trips, one wild ride. Head through Space from the galaxy to the clouds, down into the Earth all the way to its core, or into the Sea to the deepest spot on the planet. Go down, or start at the bottom and rise all the way up.")),
+      el("p", { class: "tag" }, "Start in deep space, ride down past the Moon and through the clouds, then dive into the Earth all the way to its core, or into the Sea to the deepest spot on the planet. Then ride all the way back up.")),
     el("div", { class: "pick" },
       el("div", { class: "q" }, "Who are you?"),
       el("div", { class: "opts" }, opt("level", "adult", "🧑", "Grown-up", "More detail, real numbers"), opt("level", "kid", "🧒", "Kid", "Simple words, fun comparisons")),
-      el("div", { class: "q" }, "Where to?"),
-      el("div", { class: "opts three" }, opt("path", "space", "🚀", "Space", "Deep space, the Moon, the sky"), opt("path", "earth", "🌍", "Earth", "Mountains, volcanoes, caves, the core"), opt("path", "sea", "🌊", "Sea", "Sunlit, twilight, midnight, the trench")),
-      el("div", { class: "q" }, "Which way?"),
-      el("div", { class: "opts" }, opt("dir", "down", "⬇️", "Down", { space: "From deep space down to the clouds", earth: "From Everest down to the core", sea: "From the surface down to the trench" }[state.path]), opt("dir", "up", "⬆️", "Up", { space: "From the clouds up to deep space", earth: "From the core up to Everest", sea: "From the trench up to the surface" }[state.path])),
+      el("div", { class: "q" }, "Your journey"),
+      journeyStrip(),
+      el("div", { class: "q sub" }, "Step 1: Where do you want to start?"),
+      el("div", { class: "opts" }, opt("start", "space", "🚀", "Start in Space", "Galaxy, Sun, Moon, sky, then dive below: 12 stops"), opt("start", "below", "⏬", "Skip to Step 2", "Start right at the surface: 6 stops")),
+      el("div", { class: "q sub" }, "Step 2: Then dive into"),
+      el("div", { class: "opts" }, opt("path", "earth", "🌍", "Earth", "Mountains, volcanoes, caves, down to the core"), opt("path", "sea", "🌊", "Sea", "Sunlit, twilight, midnight, down to the trench")),
+      el("div", { class: "step3" }, "⬆️ ", el("b", {}, "Step 3: Ride back up to Space."), " When you reach the bottom, you can ride all the way back up to deep space. It's always your choice."),
       el("div", { class: "q" }, "Mr. Paul's voice"),
       el("div", { class: "opts" }, opt("voice", "man", "🎙️", "Voice On", "Mr. Paul reads each stop"), opt("voice", "off", "🔇", "Silent", "Read it yourself")),
       el("label", { class: "chk" }, (() => { const c = el("input", { type: "checkbox" }); c.checked = state.auto; c.onchange = () => state.auto = c.checked; return c; })(), "Auto Play: move to the next stop when each one finishes"),
       el("label", { class: "chk" }, (() => { const c = el("input", { type: "checkbox" }); c.checked = motion.on; c.onchange = () => { motion.on = c.checked; document.body.classList.toggle("nomotion", !motion.on); }; return c; })(), "Moving scenes (turn off if motion bothers you)"),
-      el("button", { type: "button", class: "go", onclick: startTrip }, "🚀 Start the Trip")),
+      el("button", { type: "button", class: "go", onclick: () => { state.dir = "down"; startTrip(); } }, "🚀 Start the Trip")),
     footerEl());
 }
 function footerEl() { return el("footer", {}, el("b", {}, "Wow...Who Knew?"), " · NuSparkLearnWow.com · Photos credited on each stop"); }
 
 // ----- the trip -----
 function startTrip() {
-  const down = { space: TOP, earth: LAND, sea: SEA }[state.path] || TOP;
-  state.stops = state.dir === "up" ? down.slice().reverse() : down;
-  state.idx = 0; state.chats = {}; state.paused = false; state.pool = {}; state.invited = false; state.inviteAt = 1 + Math.floor(Math.random() * 4);
+  const below = state.path === "sea" ? SEA : LAND;
+  state.stops = state.dir === "up" ? TOP.concat(below).reverse() : (state.start === "space" ? TOP.concat(below) : below);
+  state.idx = 0; state.chats = {}; state.paused = false; state.pool = {}; state.invited = false; state.inviteAt = 1 + Math.floor(Math.random() * (state.stops.length - 2));
   showStop();
 }
 function controls() {
@@ -1275,22 +1289,29 @@ function go(d) {
   if (n < 0) return;
   state.idx = n; showStop();
 }
-function tripName() { return { space: "🚀 Space trip", earth: "🌍 Earth trip", sea: "🌊 Sea trip" }[state.path]; }
-function tripTitle() {
-  const T = { space: ["From Deep Space Down to the Clouds", "From the Clouds Up to Deep Space"], earth: ["From the Top of Everest to the Center of the Earth", "From the Center of the Earth to the Top of Everest"],
-    sea: ["From the Ocean Surface to the Mariana Trench", "From the Mariana Trench Up to the Surface"] }[state.path];
-  return state.dir === "down" ? T[0] : T[1];
+function tripName() {
+  const b = state.path === "sea" ? "🌊 Sea" : "🌍 Earth";
+  if (state.dir === "up") return "⬆️ Back up to Space";
+  return state.start === "space" ? "🚀 Space → " + b : b;
 }
-// at the end of a trip: carry on to the next part of the journey, or try another trip
+function tripTitle() {
+  const sea = state.path === "sea";
+  if (state.dir === "up") return sea ? "From the Mariana Trench Back Up to Deep Space" : "From the Center of the Earth Back Up to Deep Space";
+  if (state.start === "space") return sea ? "From Deep Space to the Bottom of the Mariana Trench" : "From Deep Space to the Center of the Earth";
+  return sea ? "From the Ocean Surface to the Mariana Trench" : "From the Top of Everest to the Center of the Earth";
+}
+// the journey at a glance: Step 1 Space, Step 2 Earth or Sea, Step 3 back up to Space
+function journeyStrip() {
+  const b = state.path === "sea" ? ["🌊", "Sea"] : ["🌍", "Earth"];
+  const step = (n, em, t, on) => el("div", { class: "jstep" + (on ? " on" : " off") }, el("span", { class: "jn" }, "Step " + n), el("span", { class: "je" }, em), el("b", {}, t));
+  return el("div", { class: "journey" }, step(1, "🚀", "Space", state.start === "space"), el("span", { class: "jar" }, "→"), step(2, b[0], b[1], true), el("span", { class: "jar" }, "→"), step(3, "⬆️", "Back up to Space", true));
+}
+// at the end of a trip: Step 3 (ride back up), or try the other dive
 function keepGoing() {
-  const go = (path, dir, label, main) => el("button", { type: "button", class: main ? "main" : "", onclick: () => { state.path = path; state.dir = dir; startTrip(); } }, label);
-  const p = state.path, d = state.dir, out = [];
-  if (p === "space" && d === "down") out.push(go("earth", "down", "🌍 Keep going down: into the Earth", 1), go("sea", "down", "🌊 Keep going down: into the Sea", 1));
-  if (p !== "space" && d === "up") out.push(go("space", "up", "🚀 Keep going up: into Space", 1));
-  out.push(go(p, d === "down" ? "up" : "down", d === "down" ? "⬆️ Ride it back up" : "⬇️ Ride it back down"));
-  ["space", "earth", "sea"].filter(x => x !== p && !out.some(b => b.textContent.includes({ space: "Space", earth: "Earth", sea: "Sea" }[x])))
-    .forEach(x => out.push(go(x, "down", { space: "🚀 Try the Space trip", earth: "🌍 Try the Earth trip", sea: "🌊 Try the Sea trip" }[x])));
-  return out;
+  const go = (path, dir, label, main, start) => el("button", { type: "button", class: main ? "main" : "", onclick: () => { state.path = path; state.dir = dir; if (start) state.start = start; startTrip(); } }, label);
+  const other = state.path === "sea" ? "earth" : "sea", otherName = other === "sea" ? "🌊 Try the Sea dive" : "🌍 Try the Earth dive";
+  if (state.dir === "down") return [go(state.path, "up", "⬆️ Step 3: Ride all the way back up to Space", 1), go(other, "down", otherName)];
+  return [go(state.path, "down", "⬇️ Ride it down again", 1, "space"), go(other, "down", otherName, 0, "space")];
 }
 function txt(s) { return state.level === "kid" ? s.kid : s.adult; }
 function where(s) { return s.meter + " " + s.sub; }
@@ -1325,6 +1346,10 @@ function showStop(silent) {
       el("div", { class: "meter" }, el("b", {}, s.meter), el("span", {}, s.sub))),
     voiceBar(s),
     takeFiveInvite(s),
+    el("div", { class: "howto" },
+      el("div", {}, el("span", { class: "hn" }, "1"), el("b", {}, "Tap the floating circles"), " in the window to discover what's out there. Find all 4!"),
+      el("div", {}, el("span", { class: "hn" }, "2"), el("b", {}, "Want more?"), " Try Next Scene, Surprise Me, Zoom In, or type your own topic."),
+      el("div", {}, el("span", { class: "hn" }, "3"), el("b", {}, "Scroll down"), " to read about this stop, see the real photo and diagram, then tap Next Stop.")),
     windowEl(s),
     el("div", { class: "body" },
       el("p", { class: "lead" }, txt(s)),
@@ -1407,7 +1432,7 @@ function armHint(s) {
     const btn = document.querySelectorAll("#finds .find")[i]; if (btn) btn.classList.add("pulse");
     const list = state.level === "kid" ? KIDHINTS : HINTS; const h = list[Math.floor(Math.random() * list.length)].replace("{e}", sc.items[i][0]);
     say(h); if (state.voice !== "off" && !tts.id) speak(h.replace(sc.items[i][0], sc.items[i][1].replace(/^(A|An|The) /i, "")));
-  }, 10000);
+  }, state.idx === 0 && !state.hinted ? (state.hinted = true, 3000) : 10000);
 }
 function zoom(s, inOut, quiet) {
   state.zoom = inOut ? Math.min(2, state.zoom + 1) : 0;
@@ -1512,7 +1537,7 @@ function report() {
       el("button", { type: "button", onclick: () => copy(reportText(), "Trip Report copied") }, "📄 Copy Trip Report"),
       el("button", { type: "button", onclick: () => window.print() }, "🖨️ Print"),
       ...keepGoing()))), footerEl());
-  speak(state.level === "kid" ? "You made it! Great trip, explorer. Want to keep going, or ride it back the other way?" : "Trip complete. Keep going on another trip, take this one the other way, or copy your Trip Report into your favorite AI for another look.");
+  speak(state.level === "kid" ? "You made it! Great trip, explorer. Want to ride all the way back up to space?" : "Trip complete. Ride all the way back up to space, try the other dive, or copy your Trip Report into your favorite AI for another look.");
 }
 
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
