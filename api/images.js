@@ -1,7 +1,7 @@
 // Up to Down to Way Down — photo finder for each stop (Vercel). Not counted as a LearnWow try; the website lock keeps it on Paul's sites.
-// 1) Google Images through Serper (needs SERPER_API_KEY in Vercel). Each web photo first gets a quick AI look:
+// 1) Photos from the web through Brave image search (needs BRAVE_API_KEY in Vercel). Each web photo first gets a quick AI look:
 //    family-safe, really shows the step, not a watermarked stock image or a page of text.
-// 2) If Serper isn't set up or finds nothing good: Wikimedia Commons (public domain or free with credit).
+// 2) If Brave isn't set up or finds nothing good: Wikimedia Commons (public domain or free with credit).
 // Every photo is credited with its website or author and links back to where it came from.
 // The search words come from the lesson itself (written by the tool), never typed straight in by a visitor.
 
@@ -10,11 +10,20 @@ const BAD = /\b(nude|naked|nsfw|sex|erotic|corpse|dead body|gore|blood|weapon|gu
 const SKIP_SITES = /(fbsbx|facebook|instagram|tiktok|twitter|x\.com|threads\.net|pinterest|pinimg|shutterstock|alamy|gettyimages|istockphoto|dreamstime|depositphotos|123rf|stock\.adobe|agefotostock|bigstock|vectorstock|freepik|ebay|amazon|etsy|walmart|redbubble|teepublic|aliexpress|alibaba|temu)/i;
 const strip = s => String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 90);
 
-async function serper(q) {
-  const key = String(process.env.SERPER_API_KEY || "").trim();
-  return fetch("https://google.serper.dev/images", { method: "POST", signal: AbortSignal.timeout(8000),
-    headers: { "X-API-KEY": key, "content-type": "application/json" },
-    body: JSON.stringify({ q, num: 20, gl: "us", hl: "en", safe: "active" }) });
+// Brave image search, shaped like the old Google (Serper) results so the rest of this file works the same.
+// Needs BRAVE_API_KEY in Vercel. Brave's terms don't allow storing results, so nothing here is saved.
+async function braveImages(q, n) {
+  const key = String(process.env.BRAVE_API_KEY || "").trim(); if (!key) return [];
+  const r = await fetch("https://api.search.brave.com/res/v1/images/search?safesearch=strict&count=" + (n || 20) + "&q=" + encodeURIComponent(q), {
+    headers: { "Accept": "application/json", "X-Subscription-Token": key }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error("brave " + r.status);
+  const d = await r.json();
+  return (d.results || []).map(x => {
+    const p = x.properties || {}, t = x.thumbnail || {};
+    let domain = ""; try { domain = new URL(x.url).hostname.replace(/^www\./, ""); } catch (e) {}
+    return { imageUrl: p.url || "", thumbnailUrl: t.src || "", title: x.title || "", link: x.url || "", domain, source: x.source || domain,
+      imageWidth: p.width || t.width || 0, imageHeight: p.height || t.height || 0 };
+  });
 }
 
 // A quick AI look at one web photo before it is shown (the small preview copy is sent to the AI).
@@ -40,10 +49,9 @@ async function looksRight(q, it) {
 }
 
 async function fromWeb(q) {
-  if (!String(process.env.SERPER_API_KEY || "").trim()) return null;
-  const r = await serper(q);
-  if (!r.ok) return null;
-  const all = (await r.json()).images || [];
+  if (!String(process.env.BRAVE_API_KEY || "").trim()) return null;
+  let all = [];
+  try { all = await braveImages(q, 20); } catch (e) { return null; }
   const list = all.filter(it => it.imageUrl && /^https:\/\//i.test(it.imageUrl)
     && !/\.(svg|gif)(\?|$)/i.test(it.imageUrl) && !SKIP_SITES.test((it.domain || "") + " " + (it.link || "") + " " + it.imageUrl)
     && (it.imageWidth || 0) >= 450 && !BAD.test(it.title || "")).slice(0, 4);
@@ -86,7 +94,7 @@ module.exports = async (req, res) => {
   const q = String(req.query.q || "").replace(/[^\w\s'-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
   if (!q || BAD.test(q)) return res.json({ image: null });
   for (const fn of [fromWeb, fromCommons]) {
-    try { const img = await fn(q); if (img && img.src) { res.setHeader("Cache-Control", "public, s-maxage=604800"); return res.json({ image: img }); } } catch (e) {}
+    try { const img = await fn(q); if (img && img.src) { res.setHeader("Cache-Control", fn === fromWeb ? "no-store" : "public, s-maxage=604800"); return res.json({ image: img }); } } catch (e) {} // Brave web photos are never cached (their terms)
   }
   res.setHeader("Cache-Control", "public, s-maxage=86400");
   return res.json({ image: null });
